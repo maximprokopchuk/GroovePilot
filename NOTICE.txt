@@ -79,3 +79,33 @@ To regenerate the additions, extract MuldjordKit3.zip under muldjordkit_data/
 and run python /path/to/sound/render.py --metal from the parent directory.
 Run python /path/to/sound/avl.py /path/to/avldrums-sf2-directory to generate
 Sessions.gpb. Rebuilds can differ in their stream IDs.
+
+Groove Pilot 6 | Live MIDI and microphone expansion
+
+Groove MIDI Dataset v1.0.0, Google Magenta, 2019. See Jon Gillick,
+Adam Roberts, Jesse Engel, Douglas Eck and David Bamman, "Learning
+to Groove with Inverse Sequence Transformations" (ICML 2019).
+https://magenta.tensorflow.org/datasets/groove
+https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+The 343 Live MIDI excerpts, including the rock and blues comparison
+performances, are four-bar selections. Pitches are mapped to the Groove
+Pilot drum rows. The first stroke is aligned to the loop start, keeping
+relative note-on timing at 480 PPQ and original velocities. Note lengths
+and file metadata were changed. Per-clip drummer IDs, source paths and
+offsets are in catalogue/performances.csv. No dataset audio is bundled.
+Credit the source for published adaptations of these performances.
+
+Drum samples provided by DrumGizmo.org
+The compact bleed and sympathetic snare layers in v6 are derived from
+DRSKit 2.1 (credits above). Adjacent spot microphones and snare bottom
+were mixed, high-pass filtered, shortened and resampled to 22.05 kHz.
+The optional Deep loader reads local original DRSKit 2.1 and CrocellKit
+1.1 multitrack files. The v6 audio comparisons use these recordings,
+with level matching and fades. These new layers and demo recordings
+are available under CC BY 4.0. No endorsement is implied.
+
+Для публикации адаптаций Live MIDI укажи Groove MIDI Dataset,
+Google Magenta, 2019, ссылку на источник, лицензию CC BY 4.0
+и внесённые изменения. Для звука укажи авторов банков, как описано выше.
