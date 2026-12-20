@@ -81,5 +81,28 @@ int suite(){
   FileOutputStream outImg(dir.getChildFile(page==2?"Song.png":"Studio.png"));
   outImg.setPosition(0);outImg.truncate();PNGImageFormat().writeImageToStream(img,outImg);
  }
+ // Exercise actual editor hit targets, including the resized Groove view.
+ auto click=[&](int x,int y){
+  Point<float> at(x*panel->getWidth()/1120.f,y*panel->getHeight()/808.f);
+  auto now=Time::getCurrentTime();
+  MouseEvent event(Desktop::getInstance().getMainMouseSource(),at,ModifierKeys(ModifierKeys::leftButtonModifier),
+                   0,0,0,0,0,panel.get(),panel.get(),now,at,now,1,false);
+  panel->mouseDown(event);panel->mouseUp(event);
+ };
+ click(206,421);CHECK_GP(pilot.read().cycle[0]==0);
+ click(320,421);CHECK_GP(pilot.read().cycle[0]==1);
+ click(298,76);click(805,135);
+ CHECK_GP(pilot.read().bars()==56);
+ click(997,137);CHECK_GP(pilot.read().count==10);
+ click(1046,338);CHECK_GP(pilot.read().bars()==61);
+ click(997,505);CHECK_GP(pilot.read().count==11);
+ click(693,698);CHECK_GP(pilot.read().count==10);
+ click(865,30);CHECK_GP(pilot.read().count==11);
+ click(683,562);CHECK_GP(!pilot.read().song);
+ panel->setSize(896,646);
+ int before=pilot.read().v[0][1];click(220,577);
+ CHECK_GP(bool(before)!=bool(pilot.read().v[0][1]));
+ click(298,76);click(970,562);CHECK_GP(pilot.read().parts[9].clip.v[0][1]==pilot.read().v[0][1]);
+ std::cout<<"Editor: cycle, generate, append, length, duplicate, delete, undo, edit, replace OK"<<std::endl;
  return 0;
 }
