@@ -2,7 +2,7 @@ name: Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [build/v3-beta]
+    branches: [build/v4-beta]
 permissions:
   contents: read
 jobs:
@@ -21,8 +21,8 @@ jobs:
           New-Item -ItemType Directory Windows, dist
           Copy-Item "$art/Standalone/Groove Pilot.exe" Windows
           Copy-Item "$art/VST3/Groove Pilot.vst3" Windows -Recurse
-          Remove-Item "Windows/Groove Pilot.vst3/Contents/x86_64-win/Live.gpb","Windows/Groove Pilot.vst3/Contents/x86_64-win/bank.bin" -ErrorAction SilentlyContinue
-          Copy-Item bank.bin,sound/Live.gpb,sound/NOTICE.txt,README.txt,AGPL-3.0,GPL-3,JUCE-LICENSE.md,SDK-LICENSE.txt,samples/CREDITS,samples/Colombo.txt,samples/GPL-2 Windows
+          Remove-Item "Windows/Groove Pilot.vst3/Contents/x86_64-win/*.gpb","Windows/Groove Pilot.vst3/Contents/x86_64-win/bank.bin" -ErrorAction SilentlyContinue
+          Copy-Item bank.bin,sound/Live.gpb,sound/Tama.gpb,sound/Sessions.gpb,sound/NOTICE.txt,README.txt,AGPL-3.0,GPL-3,JUCE-LICENSE.md,SDK-LICENSE.txt,samples/CREDITS,samples/Colombo.txt,samples/GPL-2 Windows
           if (!(Test-Path "Windows/Groove Pilot.vst3/Contents/x86_64-win/Groove Pilot.vst3")) { throw "Missing VST3" }
           if (!(Test-Path "C:/Program Files (x86)/NSIS/makensis.exe")) { choco install nsis -y --no-progress }
           Set-Location dist

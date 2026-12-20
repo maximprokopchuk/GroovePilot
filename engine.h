@@ -9,7 +9,8 @@
   previous.swap(user);trash.swap(retired);user=s.user;state=s.beat;++generation;
  }
  Voice voices[96];int cursor=0,hatCC=-1;
- unsigned counter[3][16][8]={};
+ unsigned counter[9][16][8]={};
+ int previousLayer[5][16]={};
  float envelope=0,release=0,attack=0,choke=0;
  std::atomic<float> peaks[8]{};
  float panGain[8][2]{},peak[8]{},body=1,air=0,space=0,glue=0,outputGain=1;
@@ -27,7 +28,7 @@
  }
  void resetAudio(){
   for(auto& v:voices)v={};
-  std::memset(counter,0,sizeof counter);cursor=0;envelope=0;hatCC=-1;
+  std::memset(counter,0,sizeof counter);std::memset(previousLayer,0,sizeof previousLayer);cursor=0;envelope=0;hatCC=-1;
   release=float(std::exp(-1/(sr*.115)));attack=float(std::exp(-1/(sr*.004)));
   choke=float(std::exp(-1/(sr*.007)));coefficients();
  }
@@ -38,13 +39,28 @@
   if(r==2||r==3)chokeHat();
   static constexpr float levels[]={.75f,.65f,.25f,.24f,.31f,.36f,.56f,.58f};
   static constexpr float live[]={.81f,.78f,.21f,.20f,.255f,.29f,.62f,.66f};
-  int kit=ch.source==0?p.kit:ch.source<=3?ch.source+2:ch.source-4;
+  int kit=sourceKit(ch.source,p.kit);
   Sample sound;float level=levels[r]*vel/127.f;double pitch=1;
   if(ch.source==7&&activeKit[r])sound=activeKit[r]->view();
-  else if(kit>=3&&bank->ready){
+  else if(kit>=7&&bank->sessions){
    int id=kit-3;
    if(art<0)art=ch.articulation?ch.articulation:r;
-   if(bank->hits[id][art].empty())id=0;
+   auto& layers=bank->hits[id][art];
+   if(layers.size()!=5)return;
+   int target=std::min(4,vel*5/128),index=target;
+   // AVL supplies five distinct dynamics. Alternate a repeated strike
+   // with a neighbouring layer, keeping gain tied to incoming velocity.
+   int& prev=previousLayer[id-4][art];
+   if(prev==target+1){
+    bool up=target==0||(target<4&&counter[id][art][target]++%2==0);
+    index+=up?1:-1;
+   }
+   prev=index+1;sound=layers[index].view();
+   level=live[r]*std::pow(vel/127.f,1.3f)*1.12f;
+  }else if(kit>=3&&kit<=6&&bank->has(kit)){
+   int id=kit-3;
+   if(art<0)art=ch.articulation?ch.articulation:r;
+   if(bank->hits[id][art].empty()){if(id==2)id=0;else art=r;}
    auto& variations=bank->hits[id][art];
    if(variations.empty())return;
    int size=int(variations.size()),rr=(size%2!=0||(art<=2&&size%3==0))?3:2;
@@ -53,8 +69,8 @@
    int band=std::min(groups-1,vel*groups/128);
    auto& serial=counter[id][art][band];
    int index=band*rr+int(serial%rr);
-   if(id==1&&art==0){
-    // Crocell has separate left and right pedal recordings. Alternate across velocity changes.
+   if((id==1||id==3)&&art==0){
+    // Crocell and Muldjord have separate left and right pedal recordings. Alternate across velocity changes.
     int side=int(pedal++%2);
     int base=band*rr;
     index=base+((base%2==side)?int(serial%2)*2:1);
@@ -81,7 +97,7 @@
    auto* a=v.sound.data+k*stride;
    auto at=[&](int i){return a[i]+float(v.pos-k)*(a[i+stride]-a[i]);};
    for(int c=0;c<2;c++){
-    float s=(stride==5?body*at(0)+air*at(c+1)+space*at(c+3):body*at(c))*v.gain*panGain[v.row][c];
+    float s=(stride==5?body*at(0)+air*at(c+1)+space*at(c+3):body*at(stride==1?0:c))*v.gain*panGain[v.row][c];
     peak[v.row]=std::max(peak[v.row],std::abs(s));mix[c]+=s;
    }
    v.pos+=v.rate;v.gain*=v.fall;

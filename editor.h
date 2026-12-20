@@ -7,14 +7,14 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
  Colour accent(int r){return r==1||r>=6?lilac:r>=3?gold:mint;}
  void refresh(){
   list.clear();for(int i=0;i<total;i++)if(!filter||genres[filter]==library[i].style)list.push_back(i);
-  top=0;
+  top=0;quickFraction=0;
  }
  void timerCallback()override{
-  auto snap=proc.snapshot();auto& b=snap.beat;if(memcmp(&a,&b,sizeof a)||user!=snap.user){a=b;user=snap.user;page=a.song?2:0;selected=0;filter=0;refresh();top=std::min(a.id,total-6);}
+  auto snap=proc.snapshot();auto& b=snap.beat;if(memcmp(&a,&b,sizeof a)||user!=snap.user){a=b;user=snap.user;page=a.song?2:0;velRow=-1;syncFields();selected=0;filter=0;refresh();top=std::min(a.id,total-6);}
   if(follow&&proc.step>=0)bar=jlimit(0,3,proc.step.load()/a.n());
   repaint();
  }
- void commit(){proc.restore({a,user});repaint();}
+ void commit(){syncFields();proc.restore({a,user});repaint();}
  void remember(){if(history.size()>50)history.erase(history.begin());history.push_back({a,user});}
  void text(Graphics& g,String s,int x,int y,int w,int h,Colour c,float sz=14,bool bold=false,int align=Justification::centred){
   g.setColour(c);g.setFont(Font(FontOptions(sz,bold?Font::bold:Font::plain)));g.drawText(s,x,y,w,h,align);
@@ -30,20 +30,22 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
   g.setColour(white);g.fillEllipse(float(x+width*a.d[r]/100-5),float(y-3),11,11);
   text(g,String(a.d[r]),x+width+9,y-9,33,22,faint,14);
  }
- static constexpr const char* kits[]={"Colombo","Pacific","Colombo Drive","DRS Rock","Crocell Metal","DRS Brushes"};
+ static constexpr const char* kits[]={"Colombo","Pacific","Colombo Drive","DRS Rock","Crocell Metal","DRS Brushes","Muldjord","Black Pearl","Red Zeppelin","Blonde Bop","Bop Hot Rods","Busk Cajon"};
  static constexpr const char* extra[]={"Fills","Humanize","Swing","Energy"};
  static constexpr const char* pulse[]={"1/4","1/8","1/16","Triplet"};
  static constexpr const char* feels[]={"Half","Normal","Double"};
  static constexpr int drums[][3]={{616,226,64},{558,277,49},{495,239,36},{502,164,43},{724,169,61},{567,143,51},{629,175,40},{710,274,53}};
  #include "pages.h"
  #include "mixer.h"
+ #include "controls.h"
+ #include "browser.h"
 public:
 #ifdef GP_TEST
  void setTestPage(int i){setPage(i);}
 #endif
  Panel(Pilot& p):AudioProcessorEditor(p),proc(p),a(p.read()),user(p.snapshot().user){
-  for(auto g:library)genres.addIfNotAlreadyThere(g.style);refresh();top=std::min(a.id,total-6);
-  page=a.song?2:0;setSize(1120,808);setResizable(true,true);setResizeLimits(784,566,1792,1293);
+  for(const auto& g:library)genres.addIfNotAlreadyThere(g.style);refresh();top=std::min(a.id,total-6);
+  page=a.song?2:0;initFields();syncFields();setSize(1120,808);setResizable(true,true);setResizeLimits(784,566,1792,1293);
   if(auto* c=getConstrainer())c->setFixedAspectRatio(1120./808);
   startTimerHz(20);
  }
@@ -54,9 +56,11 @@ public:
   button(g,a.muted?"MIDI only":"Audio + MIDI",460,16,114,mint);
   button(g,"-",607,16,32,white);text(g,String(proc.host?proc.tempo.load():a.bpm)+" BPM",640,16,85,32,white,16,true);button(g,"+",726,16,32,white);
   button(g,a.autoSync?"Sync":"Free",764,16,60,mint,a.autoSync);button(g,"Undo",832,16,78,history.empty()?faint:white);
-  button(g,proc.host?"DAW sync":proc.run?"Stop":"Play",922,16,180,mint,true);
-  text(g,"3",210,11,18,32,gold,17,true);
+  button(g,proc.host?"DAW sync":proc.run?"Pause":proc.paused?"Resume":"Play",922,16,121,mint,true);
+  button(g,"Stop",1049,16,53,white);
+  text(g,"4",210,11,18,32,gold,17,true);
   nav(g);
+  if(page==4){browse(g);return;}
   if(page==3){mixer(g);return;}
   if(page==1){studio(g);return;}
   if(page==2){songView(g);return;}
@@ -65,16 +69,19 @@ public:
   text(g,"GROOVES",30,74,95,32,white,18,true);button(g,genres[filter]+"  v",139,74,134,mint);
   button(g,"<",348,74,32,white);button(g,">",387,74,32,white);
   text(g,String(list.size()),282,74,57,32,faint);
-  for(int j=0;j<6&&top+j<int(list.size());j++){
-   int i=list[top+j],y=115+j*38;bool sel=i==a.id;
-   rect(g,25,y,400,34,sel?mint:Colour(0xff222c34));
+  drawScroll(g,false);
+  g.saveState();g.reduceClipRegion(25,115,382,228);
+  for(int j=0;j<7&&top+j<int(list.size());j++){
+   int i=list[top+j],y=115+j*38-roundToInt(quickFraction*38);bool sel=i==a.id;
+   rect(g,25,y,379,34,sel?mint:Colour(0xff222c34));
    g.setColour(sel?ink:mint);g.fillPath(triangle(40,y+11));
    text(g,library[i].name,61,y,158,34,sel?ink:white,16,true,Justification::centredLeft);
    Pattern mini;mini.select(i);if(sel)mini=a;
    for(int k=0;k<mini.n();k++)for(int r=0;r<3;r++)if(mini.v[r][k]||(r==2&&(mini.v[4][k]||mini.v[3][k])))
     rect(g,222+int(145.*k/mini.n()),y+7+r*8,6,4,sel?ink:accent(r),1);
-   text(g,"4 bars",369,y,50,34,sel?ink:faint,12);
+   text(g,"4b",370,y,30,34,sel?ink:faint,12);
   }
+  g.restoreState();
   for(int r:{0,6,7,1,3,5,2,4}){
    auto [x,y,z]=drums[r];bool cym=r>=2&&r<=5;auto c=cym?Colour(0xffc79750):r==1?Colour(0xffbecad0):Colour(0xff627780);
    if(proc.step>=0&&a.value(r,std::max(0,proc.step.load())%64))c=accent(r);
@@ -105,7 +112,7 @@ public:
   for(int b=0;b<4;b++)button(g,String(b+1),65+b*40,462,34,mint,b==bar);
   button(g,"Follow",231,462,75,mint,follow);
   text(g,String(library[a.id].style)+"   /   "+library[a.id].name,320,462,270,32,white,17,true,Justification::centredLeft);
-  text(g,"Click to toggle     /     Right click for velocity     /     L locks a row",592,462,510,32,faint,14);
+  g.saveState();g.addTransform(AffineTransform::translation(0,-48));velocityStrip(g);g.restoreState();
   int w=960/a.n();
   for(int k=0;k<a.n();k++){
    int x=138+k*w,s=bar*a.n()+k;
@@ -115,7 +122,11 @@ public:
     int y=517+29*r,v=a.value(r,s);
     if(k==0)text(g,names[r],24,y,102,24,accent(r),16,true,Justification::centredLeft);
     rect(g,x+3,y,w-6,24,s==proc.step?Colour(0xff526575):first?Colour(0xff344149):Colour(0xff252e36),4);
-    if(v){int h=5+v*19/127;rect(g,x+3,y+24-h,w-6,h,accent(r).withAlpha(.45f+v*.004f),4);}
+    if(v){
+     int h=6+v*18/127;rect(g,x+3,y+24-h,w-6,h,accent(r).withAlpha(.46f+v*.004f),4);
+     text(g,String(v),x+3,y,w-6,24,h>=15?ink:white,12,true);
+     if(velRow==r&&velStep==s){g.setColour(white);g.drawRoundedRectangle(x+3.f,y+0.f,w-6.f,24.f,4.f,2.f);}
+    }
    }
   }
  }
@@ -125,45 +136,64 @@ public:
   if(r<8)a.generate(r);else if(r==8){a.generate(6);a.generate(7);}else if(r!=10)a.generate();
   commit();
  }
- void scroll(int dir){top=jlimit(0,std::max(0,int(list.size())-6),top+dir);repaint();}
+ void scroll(int dir){quickFraction=0;top=jlimit(0,std::max(0,int(list.size())-6),top+dir);repaint();}
  void mouseWheelMove(const MouseEvent& e,const MouseWheelDetails& w)override{
-  if(page==0&&e.x*1120/getWidth()<440)scroll(w.deltaY<0?1:-1);
+  int x=e.x*1120/getWidth(),y=e.y*808/getHeight();
+  if(!w.deltaY)return;
+  if((page==0&&x<440&&y>=115&&y<393)||(page==4&&x>=290&&y>=190&&y<735)){
+   moveScroll(page==4,-w.deltaY*(w.isSmooth?5.0:7.0));
+  }else if(page==0&&y>=565&&y<797&&x>=138&&x<1098){
+   int r=(y-565)/29,s=bar*a.n()+(x-138)/(960/a.n());
+   if(a.v[r][s]){pickVelocity(r,s);remember();setVelocity(a.v[r][velStep]+(w.deltaY>0?1:-1));}
+  }
   else if(e.y*808/getHeight()<64){a.bpm=jlimit(30,300,a.bpm+(w.deltaY>0?1:-1));commit();}
  }
  void mouseDrag(const MouseEvent& e)override{
+  if(scrollGrab){dragScroll(e.y*808/getHeight());return;}
+  if(velRail){setVelocity((e.x*1120/getWidth()-760)*127/172);return;}
+  if(velocityDrag){
+   if(e.getDistanceFromDragStart()>3){velocityDelete=false;setVelocity(velStart-e.getDistanceFromDragStartY()/(e.mods.isShiftDown()?4:1));}
+   return;
+  }
   if(mixIndex>=0){changeMix(e.x*1120/getWidth());return;}
   if(adjust>=0){setAmount(e.x*1120/getWidth());return;}
   if(slider>=0)change(e.x*1120/getWidth());
   else if(dragged&&e.getDistanceFromDragStart()>5){
-   dragged=false;auto f=File::getSpecialLocation(File::tempDirectory).getNonexistentChildFile("Groove Pilot",".mid");
+   dragged=false;auto f=File::getSpecialLocation(File::tempDirectory).getNonexistentChildFile(midiName(),".mid");
    auto b=a;if(proc.host)b.bpm=proc.tempo;
-   if(exportMidi(b,f))performExternalDragDropOfFiles({f.getFullPathName()},false,this);
+   if(exportMidi(b,f,dragBar))performExternalDragDropOfFiles({f.getFullPathName()},false,this);
   }
  }
  void mouseUp(const MouseEvent&)override{
-  mixIndex=-1;adjust=-1;slider=-1;if(!dragged)return;dragged=false;
+  scrollGrab=false;releaseNote();mixIndex=-1;adjust=-1;slider=-1;if(!dragged)return;dragged=false;
   auto b=a;if(proc.host)b.bpm=proc.tempo;
-  chooser=std::make_unique<FileChooser>("Save MIDI",File::getSpecialLocation(File::userDocumentsDirectory).getChildFile((a.song?String("Groove Pilot Song"):String(library[a.id].name))+".mid"),"*.mid");
-  chooser->launchAsync(FileBrowserComponent::saveMode|FileBrowserComponent::canSelectFiles|FileBrowserComponent::warnAboutOverwriting,[b](const FileChooser& fc){
-   auto f=fc.getResult();if(f!=File()&&!exportMidi(b,f.withFileExtension("mid")))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"MIDI","Cannot write file");
+  chooser=std::make_unique<FileChooser>("Save MIDI",File::getSpecialLocation(File::userDocumentsDirectory).getChildFile(midiName()+".mid"),"*.mid");
+  chooser->launchAsync(FileBrowserComponent::saveMode|FileBrowserComponent::canSelectFiles|FileBrowserComponent::warnAboutOverwriting,[b,range=dragBar](const FileChooser& fc){
+   auto f=fc.getResult();if(f!=File()&&!exportMidi(b,f.withFileExtension("mid"),range))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"MIDI","Cannot write file");
   });
  }
  void mouseDown(const MouseEvent& e)override{
   int x=e.x*1120/getWidth(),y=e.y*808/getHeight();bool right=e.mods.isRightButtonDown();
+  if(isShowing())grabKeyboardFocus();
   if(y>=60&&y<108){navClick(x);return;}
   if(y>=108){
+   if(page==4){browserClick(x,y);return;}
    if(page==3){mixClick(x,y,right);return;}
    if(page==1){studioClick(x,y,right);return;}
    if(page==2){songClick(x,y,right);return;}
    y-=48;
   }
   if(y<60){
-   if(x>=922&&!proc.host)proc.run=!proc.run;
-   else if(x>=764&&x<824){a.autoSync=!a.autoSync;proc.run=false;}
-   else if(x>=832&&x<910&&!history.empty()){a=history.back().beat;user=history.back().user;page=a.song?2:page==2&&a.count?0:page;selected=std::min(selected,std::max(0,a.count-1));history.pop_back();filter=0;refresh();top=std::min(total-6,a.id);}
+   if(x>=1049&&!proc.host){proc.run=false;proc.paused=false;}
+   else if(x>=922&&!proc.host)playPause();
+   else if(x>=764&&x<824){a.autoSync=!a.autoSync;proc.run=false;proc.paused=false;}
+   else if(x>=832&&x<910&&!history.empty()){velRow=-1;a=history.back().beat;user=history.back().user;page=a.song?2:page==2&&a.count?0:page;selected=std::min(selected,std::max(0,a.count-1));history.pop_back();filter=0;refresh();top=std::min(total-6,a.id);}
    else if(x>=280&&x<449){
     PopupMenu menu;
-    for(int k:{3,4,5,0,1,2})menu.addItem(k+1,kits[k],k>2?proc.bank->ready:proc.bank->classic,k==a.kit);
+    for(int k:{6,7,8,9,10,11,3,4,5,0,1,2}){
+     if(k==6||k==3||k==0)menu.addSectionHeader(k==6?"New in v4":k==3?"Studio":"Classic");
+     menu.addItem(k+1,kits[k],proc.bank->has(k),k==a.kit);
+    }
     menu.showMenuAsync(PopupMenu::Options().withTargetScreenArea({e.getScreenX(),e.getScreenY(),1,1}),[self=Component::SafePointer<Panel>(this)](int id){
      if(!id||!self)return;self->remember();self->a.kit=id-1;
      for(auto& c:self->a.mix.channel)if(c.articulation==14&&!c.source&&id!=5)c.articulation=0;
@@ -179,7 +209,11 @@ public:
       PopupMenu menu;for(int j=0;j<genres.size();j++)menu.addItem(j+1,genres[j],true,j==filter);
       menu.showMenuAsync(PopupMenu::Options().withTargetScreenArea({e.getScreenX(),e.getScreenY(),1,1}),[self=Component::SafePointer<Panel>(this)](int id){if(id&&self){self->filter=id-1;self->refresh();self->repaint();}});
      }else if(x>=348)scroll(x<387?-6:6);
-    }else if(y>=115){int i=top+(y-115)/38;if(i<list.size()&&i<top+6){remember();a.select(list[i]);bar=0;if(x<60&&!proc.host)proc.run=true;}}
+    }else if(y>=115&&y<343){
+     if(x>=406){grabScroll(false,y+48);return;}
+     int i=top+int((y-115)/38.+quickFraction);
+     if(i<list.size()){remember();a.select(list[i]);bar=0;velRow=-1;if(x<60&&!proc.host){proc.paused=false;proc.run=true;}}
+    }
    }else if(x<800){for(int r:{4,2,5,3,1,7,6,0}){auto [cx,cy,z]=drums[r];if(std::hypot(x-cx,y-cy)<z){proc.preview=r;break;}}}
    else if(y>=99&&y<339){int r=(y-99)/30;
     if(x>=1050){remember();a.locks^=1<<r;}
@@ -187,7 +221,7 @@ public:
     else proc.preview=r;
    }
   }else if(y>=360&&y<392){
-   if(x>=925){presetMenu();return;}
+   velRow=-1;if(x>=925){presetMenu();return;}
    remember();
    if(x>=80&&x<352){
     int q=(x-80)/68;if((q==3)!=(a.pulse==3)){
@@ -200,12 +234,15 @@ public:
    else return;
    a.generate();
   }else if(y>=404&&y<452&&x>=110){int i=(x-110)/270;if((x-110)%270<130&&i<4){slider=i+8;remember();change(x);}}
-  else if(y>=462&&y<495){if(x>=65&&x<225){follow=false;bar=(x-65)/40;}else if(x>=231&&x<306)follow=!follow;}
+  else if(y>=462&&y<495){if(x>=65&&x<225){velRow=-1;follow=false;bar=(x-65)/40;}else if(x>=231&&x<306){velRow=-1;follow=!follow;}
+   else if(velRow>=0&&x>=755){
+    remember();
+    if(x<=938){velRail=true;setVelocity((x-760)*127/172);}
+    else setVelocity(a.v[velRow][velStep]+(x<990?-1:1));
+   }}
   else if(y>=517&&y<749){int r=(y-517)/29;
    if(x<138)proc.preview=r;
-   else if(x<1098){remember();int s=bar*a.n()+(x-138)/(960/a.n());auto& v=a.v[r][s];
-    v=right?(v<60?76:v<90?104:v<115?125:45):(v?0:105);if(v)proc.preview=r;
-   }
+   else if(x<1098){clickNote(r,bar*a.n()+(x-138)/(960/a.n()),right);return;}
   }
   commit();
  }

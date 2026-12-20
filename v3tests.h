@@ -40,7 +40,7 @@ static Pattern performance(int kit,int style){
 static int v3suite(){
  Pilot p;auto dir=File::getCurrentWorkingDirectory();
  int count=0;
- for(auto& k:p.bank->hits)for(auto& art:k)for(auto& t:art){
+ for(int k=0;k<3;k++)for(auto& art:p.bank->hits[k])for(auto& t:art){
   auto s=t.view();CHECK_GP(s.len>30&&s.width==5);
   for(int m=0;m<5;m++){int pk=0;for(int i=0;i<s.len;i++)pk=std::max(pk,std::abs(int(s.data[5*i+m])));
    CHECK_GP(pk>100);
@@ -49,7 +49,7 @@ static int v3suite(){
  }
  CHECK_GP(count==376);
  Pattern old;old.kit=2;old.version=2;old.select(8);old.arrange();Snapshot verify;
- CHECK_GP(decodeProject(verify,&old,23280)&&verify.beat.kit==2&&verify.beat.version==3&&verify.beat.count==9);
+ CHECK_GP(decodeProject(verify,&old,23280)&&verify.beat.kit==2&&verify.beat.version==4&&verify.beat.count==9);
  CHECK_GP(verify.beat.mix.direct==100&&verify.beat.mix.room==0);
  auto pattern=performance(3,0);
  p.prepareToPlay(48000,512);p.write(pattern);

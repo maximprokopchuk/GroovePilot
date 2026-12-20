@@ -24,15 +24,15 @@
 #define JucePlugin_PluginCode 0x47765031
 #define JucePlugin_ProducesMidiOutput 1
 #define JucePlugin_WantsMidiInput 1
-#define JucePlugin_EditorRequiresKeyboardFocus 0
+#define JucePlugin_EditorRequiresKeyboardFocus 1
 #define JucePlugin_Name "Groove Pilot"
 #define JucePlugin_Desc "Groove Pilot"
 #define JucePlugin_Manufacturer "Groove Pilot"
 #define JucePlugin_ManufacturerWebsite ""
 #define JucePlugin_ManufacturerEmail ""
-#define JucePlugin_Version 3.0.0
-#define JucePlugin_VersionString "3.0.0"
-#define JucePlugin_VersionCode 0x30000
+#define JucePlugin_Version 4.0.0
+#define JucePlugin_VersionString "4.0.0"
+#define JucePlugin_VersionCode 0x40000
 #define JucePlugin_Vst3Category "Instrument|Drum"
 #define JucePlugin_VSTUniqueID JucePlugin_PluginCode
 #define JUCE_MODULE_AVAILABLE_juce_audio_utils 1

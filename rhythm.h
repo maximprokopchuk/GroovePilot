@@ -3,13 +3,21 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-struct Groove { const char *style,*name; unsigned kick; int pulse,feel,lead; };
+struct Groove { const char *style,*name; unsigned kick; int pulse,feel,lead;
+ const char* family="Original";const char* form="Classic";
+ int tempo=120,kit=3;
+ uint64_t row[8]={},ghost=0;
+};
+constexpr int originals=36;
 inline constexpr Groove library[]={
 {"Rock","Backbeat Drive",0x0541,1,1,0},{"Rock","Straight Eights",0x0101,1,1,0},{"Rock","Open Hat Lift",0x4141,1,1,1},{"Rock","Broken Sixteenths",0x2549,2,1,0},{"Rock","Tom Stomp",0x1111,0,1,3},{"Rock","Arena Lights",0x0505,1,0,2},{"Rock","Garage Rush",0x4145,1,2,1},{"Rock","Heavy Steps",0x0925,1,0,0},
 {"Metal","Iron Gallop",0xdddd,1,1,2},{"Metal","Heavy Breakdown",0x084b,0,0,1},{"Metal","Twin Engine",0xffff,1,1,2},{"Metal","Chain Reaction",0x3333,1,2,0},{"Metal","China March",0x0f0f,1,0,1},{"Metal","Offset Chug",0x9249,1,0,0},{"Metal","Blast Run",0x5555,2,2,2},{"Metal","Triplet Storm",0x0fff,3,1,2},
 {"Blues","Porch Shuffle",0x0145,3,1,2},{"Blues","Slow Train",0x0041,3,0,0},{"Blues","Midnight Walk",0x0249,3,1,2},{"Blues","Texas Turn",0x0861,3,1,0},{"Blues","Back Alley",0x0545,1,1,2},{"Blues","Dusty Road",0x0945,3,1,1},
-{"Funk","Pocket Change",0x2489,2,1,0},{"Funk","Side Street",0x4981,2,1,1},{"Pop","Neon Pulse",0x1111,1,1,0},{"Pop","Glass Heart",0x0141,2,0,0},{"Punk","Fast Lane",0x1515,1,2,1},{"Punk","D-Beat",0x4949,1,2,0},{"Jazz","Late Set",0x0201,3,1,2},{"Jazz","After Hours",0x0049,3,1,2},{"Electronic","Four Floor",0x1111,2,1,1},{"Electronic","Broken Circuit",0x4285,2,0,0},{"Soul","Warm Tape",0x0549,1,1,0},{"Country","Two Step",0x0501,1,2,0},{"Indie","Low Tide",0x4109,1,1,3},{"Hip Hop","Loose Ends",0x0481,2,0,0}};
+{"Funk","Pocket Change",0x2489,2,1,0},{"Funk","Side Street",0x4981,2,1,1},{"Pop","Neon Pulse",0x1111,1,1,0},{"Pop","Glass Heart",0x0141,2,0,0},{"Punk","Fast Lane",0x1515,1,2,1},{"Punk","D-Beat",0x4949,1,2,0},{"Jazz","Late Set",0x0201,3,1,2},{"Jazz","After Hours",0x0049,3,1,2},{"Electronic","Four Floor",0x1111,2,1,1},{"Electronic","Broken Circuit",0x4285,2,0,0},{"Soul","Warm Tape",0x0549,1,1,0},{"Country","Two Step",0x0501,1,2,0},{"Indie","Low Tide",0x4109,1,1,3},{"Hip Hop","Loose Ends",0x0481,2,0,0},
+#include "catalogue/phrases.inc"
+};
 constexpr int total=sizeof library/sizeof *library;
+static_assert(total==3636);
 constexpr const char* names[]={"Kick","Snare","Hi-hat","Open hat","Ride","Crash","High tom","Floor tom"};
 constexpr int notes[]={36,38,42,46,51,49,48,41};
 inline unsigned hash32(unsigned x){x^=x>>16;x*=0x7feb352d;x^=x>>15;x*=0x846ca68b;return x^(x>>16);}
@@ -24,7 +32,40 @@ struct BaseBeat {
   return s*(1920/n())+off;
  }
  void generate(int only=-1){
-  auto g=library[id]; int N=n(),q=N/4;
+  const auto& g=library[id]; int N=n(),q=N/4;
+  if(id>=originals){
+   // Recall the exact phrase at neutral density. A pulse change re-grids
+   // all four bars. Feel edits move backbeats while retaining ghost notes.
+   const int old=g.pulse==3?12:16;
+   for(int r=0;r<8;r++){
+    if((locks>>r&1)||(only>=0&&r!=only))continue;
+    std::memset(v[r],0,64);
+    for(int s=0;s<4*N;s++){
+     int k=s%N,b=k/q,t=k%q;
+     int original=s/N*old+std::min(old-1,(k*old+N/2)/N);
+     bool hit=((g.row[r]>>original)&1)!=0;
+     if(N!=old){
+      hit=false;
+      for(int j=0;j<old;j++)if(std::min(N-1,(j*N+old/2)/old)==k&&(g.row[r]>>(s/N*old+j)&1))hit=true;
+     }
+     bool soft=r==1&&(g.ghost>>original&1);
+     if(r==1&&feel!=g.feel)hit=soft||(feel==0?k==q*2:feel==1?(!t&&b%2):t==q-1-(q==4));
+     if((r==2||r==4)&&g.row[r]&&pulse!=g.pulse)
+      hit=pulse==0?!t:pulse==1?k%2==0:pulse==2||t!=1;
+     unsigned h=hash32(seed*127u+r*31u+s*131u+id*173u);
+     if(d[r]<50&&int(h%100)>=2*d[r]&&!(r==0&&!k))hit=false;
+     if(d[r]>50&&int(h%100)<(d[r]-50)*(r==0?2:1))hit=true;
+     if(!d[r])hit=false;
+     if(r>=6&&d[8]>0&&s>=4*N-d[8]*N/100&&((s%N)/2)%2==r-6)hit=true;
+     int base=soft?43:r==0?113:r==1?111:r==5?108:r>=6?102:96;
+     int accent=soft?0:!t?3:t*2==q||t==2?-10:-17;
+     int velocity=base+accent+(d[11]-70)/2+(int(h/100%25)-12)*d[9]/35;
+     v[r][s]=hit?std::clamp(velocity,1,127):0;
+    }
+   }
+   for(int s=0;s<4*N;s++)if(v[3][s]&&!(locks&4))v[2][s]=0;
+   return;
+  }
   for(int r=0;r<8;r++){
    if((locks>>r&1)||(only>=0&&only!=r))continue;
    for(int s=0;s<4*N;s++){
@@ -56,7 +97,12 @@ struct BaseBeat {
   for(int s=0;s<4*N;s++)if(v[3][s]&&!(locks&4)&&(only<0||only==3))v[2][s]=0;
  }
  void select(int i){
-  id=i;auto g=library[i];pulse=g.pulse;feel=g.feel;locks=0;seed=1;
+  id=i;const auto& g=library[i];pulse=g.pulse;feel=g.feel;locks=0;seed=1;
+  if(i>=originals){
+   for(int r=0;r<8;r++)d[r]=g.row[r]?50:0;
+   d[8]=0;d[9]=i<1236?22:i<2436?12:34;d[10]=0;d[11]=70;
+   generate();return;
+  }
   int a[]={50,50,g.lead>=2?0:50,g.lead==1?50:0,g.lead==2?50:0,15,g.lead==3?50:0,g.lead==3?50:0};
   std::copy(a,a+8,d);generate();
  }

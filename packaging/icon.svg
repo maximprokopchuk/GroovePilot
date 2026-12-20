@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="frame" x1="0" y1="0" x2="0.62" y2="1"><stop stop-color="#324453"/><stop offset="1" stop-color="#0b1016"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2=".38"><stop stop-color="#30b89c"/><stop offset=".36" stop-color="#a1ffe3"/><stop offset=".8" stop-color="#61ebc5"/><stop offset="1" stop-color="#39b5af"/></linearGradient>
+</defs>
+<rect x="50" y="50" width="924" height="924" rx="211" fill="url(#frame)" stroke="#4a5967" stroke-width="8"/>
+<path d="M197 455V688 A315 137 0 0 0 827 688 V455" fill="#192b34" stroke="url(#metal)" stroke-width="54" stroke-linejoin="round"/>
+<path d="M324 567V768M700 567V768" fill="none" stroke="#52d9b8" stroke-linecap="round" stroke-width="42"/>
+<ellipse cx="512" cy="454" rx="315" ry="134" fill="#13202b" stroke="url(#metal)" stroke-width="55"/>
+<path d="M302 164L456 412 M785 169L548 398" fill="none" stroke="#ffbf70" stroke-width="52" stroke-linecap="round"/>
+<path d="M482 654 Q466 644 466 667 V754 Q466 776 485 765 L567 718 Q583 708 565 698 Z" fill="#f3fffe"/>
+</svg>

@@ -28,12 +28,21 @@
   setting(mixRow,mixIndex)=jlimit(lo,hi,int(std::round(lo+(x-leftEdge)*double(hi-lo)/w)));commit();
  }
  int rowKit(int r)const{
-  int src=a.mix.channel[r].source;return src==0?a.kit:src==7?-1:src<=3?src+2:src-4;
+  int src=a.mix.channel[r].source;return sourceKit(src,a.kit);
+ }
+ const char* artLabel(int k,int j){
+  static const char* busk[]={"Cajon","Slap L","Shaker","Tamb.","Bell","Cymbal","Conga","Conga","Snaps","Stomp","Tamb. hit","Cowbell","Claps","Conga R","Claves","Slap R"};
+  if(k==11)return busk[j];
+  if(j==14&&(k==7||k==8))return "Crash 3";
+  if(j==15&&k>=7)return "Edge";
+  if(j==13&&k>=7)return "Tom edge";
+  if(j==15&&k!=4)return "Rim";
+  return artNames[j];
  }
  void mixer(Graphics& g){
   rect(g,16,114,1088,490,bg,12);
   title(g,"Drum mixer",34,128,172);
-  left(g,"Click a drum to audition",206,131,222);
+  left(g,a.kit>=7?"AVL   /   Direct channel":"Click a drum to audition",206,131,222);
   button(g,"Room rock",467,127,141,mint,a.kit==3);
   button(g,"Tight metal",616,127,141,gold,a.kit==4);
   button(g,"Brush club",765,127,141,lilac,a.kit==5);
@@ -50,8 +59,8 @@
    float pk=proc.peaks[r].load();
    if(pk>.0005f)rect(g,39,y+8,int(124*std::min(1.f,std::sqrt(pk))),4,pk>=1?gold:color,2);
    button(g,c.source==7?"My WAV":c.source==0?"Kit":kits[rowKit(r)],184,y-16,141,c.source?color:white);
-   bool other=rowKit(r)>=3&&r!=0&&r!=7;
-   button(g,other?(c.articulation==15&&rowKit(r)!=4?"Rim":artNames[c.articulation?c.articulation:r]):"Default",333,y-16,110,other?white:faint);
+   bool other=rowKit(r)>=3&&r!=0&&r!=7&&!(rowKit(r)==6&&(r==2||r==3));
+   button(g,other?artLabel(rowKit(r),c.articulation?c.articulation:r):"Default",333,y-16,110,other?white:faint);
    for(int j=0;j<4;j++)drawMixValue(g,r,j,color);
    button(g,"M",999,y-16,36,Colour(0xffff9595),c.mute);
    button(g,"S",1043,y-16,36,gold,c.solo);
@@ -82,20 +91,22 @@
    if(x>=999&&x<=1080){remember();if(x<1040)c.mute=!c.mute;else c.solo=!c.solo;commit();return;}
    if(x>=184&&x<325){
     PopupMenu menu;menu.addItem(1,"Follow kit",true,!c.source);
-    for(int j=0;j<6;j++)menu.addItem(2+j,kits[(j+3)%6],true,c.source==j+1);
+    for(int src:{8,9,10,11,12,13,1,2,3,4,5,6}){
+     int k=sourceKit(src,0);menu.addItem(src+20,kits[k],proc.bank->has(k),c.source==src);
+    }
     menu.addSeparator();menu.addItem(8,"Import WAV...");
     if(user[r])menu.addItem(9,"My WAV",true,c.source==7);
     menu.showMenuAsync(PopupMenu::Options(),[self=Component::SafePointer<Panel>(this),r](int id){
      if(!id||!self)return;
      if(id==8){self->chooseWave(r);return;}
-     self->remember();auto& s=self->a.mix.channel[r];s.source=id==9?7:id-1;s.articulation=0;
+     self->remember();auto& s=self->a.mix.channel[r];s.source=id==9?7:id==1?0:id-20;s.articulation=0;
      self->commit();self->proc.preview=r;
     });return;
    }
    if(x>=333&&x<443&&rowKit(r)>=3&&r!=0&&r!=7){
-    PopupMenu m;m.addItem(1,artNames[r],true,!c.articulation);
-    for(int j=8;j<16;j++)if(altRow[j-8]==r&&(j!=14||rowKit(r)==4))
-     m.addItem(j,j==15&&rowKit(r)!=4?"Rim":artNames[j],true,c.articulation==j);
+    PopupMenu m;m.addItem(1,artLabel(rowKit(r),r),true,!c.articulation);
+    for(int j=8;j<16;j++)if(altRow[j-8]==r&&(j!=14||rowKit(r)==4||rowKit(r)>=6)&&!(rowKit(r)==6&&(j==9||j==10||j==15)))
+     m.addItem(j,artLabel(rowKit(r),j),true,c.articulation==j);
     m.showMenuAsync(PopupMenu::Options(),[self=Component::SafePointer<Panel>(this),r](int id){
      if(!id||!self)return;self->remember();self->a.mix.channel[r].articulation=id==1?0:id;self->commit();self->proc.preview=r;
     });return;

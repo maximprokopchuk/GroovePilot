@@ -2,13 +2,13 @@
  int page=0,selected=0,adjust=-1;
  String status;
  void nav(Graphics& g){
-  const char* tabs[]={"Groove","Studio","Song","Mixer"};
-  for(int j=0;j<4;j++)button(g,tabs[j],16+j*112,65,106,mint,page==j);
-  bool ok=proc.bank->ready&&proc.bank->classic;
-  text(g,!ok?String("Bank missing"):a.song?String(a.bars())+" bars":"4 bars",465,65,120,32,ok?faint:gold,15,true);
-  button(g,"Open",590,65,80,white);button(g,"Save",676,65,80,white);
-  button(g,a.human?"Player on":"Player off",767,65,127,gold,a.human);
-  button(g,a.song?"Drag / Save song":"Drag / Save MIDI",906,65,198,mint,true);
+  const char* tabs[]={"Groove","Studio","Song","Mixer","Library"};
+  for(int j=0;j<5;j++)button(g,tabs[j],16+j*112,65,106,j==4?gold:mint,page==j);
+  button(g,"Open",579,65,63,white);button(g,"Save",648,65,60,white);
+  button(g,a.human?"Player on":"Player off",714,65,95,gold,a.human);
+  if(a.song)dragButton(g,"Drag MIDI song",820,282);
+  else {dragButton(g,"Drag MIDI  Bar "+String(bar+1),820,134);dragButton(g,"Drag MIDI  4 bars",960,142);}
+  if(!proc.bank->has(a.kit))text(g,"Bank missing",235,46,206,18,gold,12,true);
  }
  void meter(Graphics& g,int x,int y,int width,int v,int max){
   rect(g,x,y,width,6,ink,3);rect(g,x,y,width*v/max,6,mint,3);
@@ -104,7 +104,12 @@
   button(g,"Remove section",642,684,203,Colour(0xffff9393));
   left(g,"Undo restores the last edit.",858,689,229);
  }
- void setPage(int value){page=value;if(page!=3)a.song=page==2&&a.count;commit();}
+ void setPage(int value){
+  page=value;if(page!=3)a.song=page==2&&a.count;
+  if(page==4)filterLibrary();
+  if(page!=0)velRow=-1;
+  syncFields();commit();
+ }
  void setAmount(int x){
   if(adjust==0&&a.target>=0)a.morph=jlimit(0,100,(x-40)*100/409);
   if(adjust==1&&a.sourceBars)a.followAmount=jlimit(0,100,(x-592)*100/410);
@@ -126,23 +131,40 @@
     Snapshot snapshot{self->a,self->user};auto& b=snapshot.beat;MemoryBlock mem;
     bool ok=mode==2?(f.getSize()<=maxProject&&f.loadFileAsData(mem)&&decodeProject(snapshot,mem.getData(),int(mem.getSize()))):loadMidi(b,f,mode==1);
     if(!ok){AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Groove Pilot",mode==2?"Invalid project":"Use a PPQ MIDI file with notes in the first four bars.");return;}
-    self->remember();self->a=b;self->user=snapshot.user;self->selected=0;self->filter=0;self->refresh();
+    self->remember();self->a=b;self->user=snapshot.user;self->selected=0;self->filter=0;self->refresh();self->top=std::min(b.id,total-6);
     self->status="Loaded   /   "+f.getFileName();self->setPage(mode==2?(b.song?2:0):mode==1?0:1);
    });
  }
  void navClick(int x){
-  if(x>=16&&x<464)setPage((x-16)/112);
-  else if(x>=590&&x<756)chooseFile(x<676?2:3);
-  else if(x>=767&&x<894){
+  if(x>=16&&x<576)setPage((x-16)/112);
+  else if(x>=579&&x<708)chooseFile(x<648?2:3);
+  else if(x>=714&&x<809){
    remember();a.human=!a.human;
    for(int j=0;j<a.count;j++)a.parts[j].clip.human=a.human;
    commit();
-  }else if(x>=906)dragged=true;
+  }else if(x>=820){
+   dragBar=a.song||x>=960?-1:bar;dragged=true;
+  }
  }
  void studioClick(int x,int y,bool right){
   if(y>=165&&y<197){
    if(x>=254&&x<530){
-    PopupMenu menu;for(int j=0;j<total;j++)menu.addItem(j+1,String(library[j].style)+" / "+library[j].name,true,j==a.target);
+    PopupMenu menu;PopupMenu classic;
+    for(int j=0;j<originals;j++)classic.addItem(j+1,String(library[j].style)+" / "+library[j].name,true,j==a.target);
+    menu.addSubMenu("Originals",classic);
+    for(int k=originals;k<total;k+=1200){
+     PopupMenu genre;
+     for(int f=k;f<k+1200;f+=100){
+      PopupMenu family;
+      for(int group=f;group<f+100;group+=10){
+       PopupMenu sub;
+       for(int j=group;j<group+10;j++)sub.addItem(j+1,String(library[j].name)+" / "+library[j].form,true,j==a.target);
+       family.addSubMenu(String(group-f+1)+" - "+String(group-f+10),sub);
+      }
+      genre.addSubMenu(library[f].family,family);
+     }
+     menu.addSubMenu(library[k].style,genre);
+    }
     menu.showMenuAsync(PopupMenu::Options().withMaximumNumColumns(3),[self=Component::SafePointer<Panel>(this)](int id){
      if(!self||!id)return;self->remember();auto& clip=self->a;clip.target=id-1;clip.other.select(id-1);
      if(!clip.morph)clip.morph=50;self->commit();

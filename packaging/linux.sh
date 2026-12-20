@@ -5,6 +5,10 @@ d=$(mktemp -d)
 chmod 755 "$d"
 install -d "$d/DEBIAN" "$d/usr/share/applications" "$d/usr/share/doc/groove-pilot"
 install -Dm644 ../Linux/Live.gpb "$d/usr/share/groove-pilot/Live.gpb"
+install -Dm644 ../Linux/Tama.gpb "$d/usr/share/groove-pilot/Tama.gpb"
+install -Dm644 ../Linux/Sessions.gpb "$d/usr/share/groove-pilot/Sessions.gpb"
+install -Dm644 ../Linux/icon.png "$d/usr/share/icons/hicolor/1024x1024/apps/groove-pilot.png"
+install -Dm644 ../Linux/icon.svg "$d/usr/share/icons/hicolor/scalable/apps/groove-pilot.svg"
 install -Dm644 ../Linux/bank.bin "$d/usr/share/groove-pilot/bank.bin"
 install -Dm755 '../Linux/Groove Pilot' "$d/usr/bin/groove-pilot"
 v='Groove Pilot.vst3/Contents/x86_64-linux/Groove Pilot.so'
@@ -12,7 +16,7 @@ install -Dm755 "../Linux/$v" "$d/usr/lib/vst3/$v"
 install -m644 ../Linux/{*.txt,*.md,CREDITS,*GPL-*} "$d/usr/share/doc/groove-pilot/"
 cat >"$d/DEBIAN/control" <<CONTROL
 Package: groove-pilot
-Version: 3.0.0~beta1
+Version: 4.0.0~beta1
 Architecture: amd64
 Maintainer: Groove Pilot <maximprokopchuk@users.noreply.github.com>
 Section: sound
@@ -27,8 +31,8 @@ cat >"$d/usr/share/applications/groove-pilot.desktop" <<DESKTOP
 Type=Application
 Name=Groove Pilot
 Exec=groove-pilot
-Icon=audio-x-generic
+Icon=groove-pilot
 Terminal=false
 Categories=AudioVideo;Audio;Music;
 DESKTOP
-dpkg-deb --root-owner-group -Zxz -z4 --build "$d" groove-pilot_3.0.0~beta1_amd64.deb
+dpkg-deb --root-owner-group -Zxz -z4 --build "$d" groove-pilot_4.0.0~beta1_amd64.deb

@@ -61,9 +61,10 @@ static std::shared_ptr<const Take> importTake(File file){
 }
 
 struct StudioBank {
- std::vector<Take> hits[3][16];
+ std::vector<Take> hits[9][16];
  MemoryBlock old;Sample legacy[48];
- bool ready=false,classic=false;
+ bool ready=false,classic=false,tama=false,sessions=false;
+ bool has(int kit)const{return kit<3?classic:kit<6?ready:kit==6?tama:sessions;}
  StudioBank(){
   auto dir=File::getSpecialLocation(File::userApplicationDataDirectory).getChildFile("Groove Pilot");
   if(!dir.getChildFile("Live.gpb").existsAsFile()){
@@ -88,36 +89,42 @@ struct StudioBank {
    }
    classic=true;
   }
-  FileInputStream input(dir.getChildFile("Live.gpb"));
-  if(!input.openedOk()||input.readInt()!=0x334c5047||input.readInt()!=376)return;
+  ready=decode(dir.getChildFile("Live.gpb"),0x334c5047,376,0,3);
+  tama=decode(dir.getChildFile("Tama.gpb"),0x34545047,104,3,4);
+  sessions=decode(dir.getChildFile("Sessions.gpb"),0x34535047,400,4,9);
+ }
+ bool decode(File path,int magic,int num,int first,int limit){
+  const int width=first==4?1:5;
+  FileInputStream input(path);
+  if(!input.openedOk()||input.readInt()!=magic||input.readInt()!=num)return false;
   struct Job { int kit,art,index,frames,rate;int64 offset; };
   std::vector<Job> jobs;
   int64 frames=0;
-  for(int j=0;j<376;j++){
+  for(int j=0;j<num;j++){
    int bank=input.readByte(),art=input.readByte(),i=input.readByte(),n=input.readByte();
    int rate=input.readInt(),count=input.readInt();
-   if(unsigned(bank)>=3||unsigned(art)>=16||i!=int(hits[bank][art].size())||n>24||i>=n||
-      (rate!=44100&&rate!=48000)||count<2||count>310000||(frames+=count)>53000000)return;
+   if(bank<first||bank>=limit||unsigned(art)>=16||i!=int(hits[bank][art].size())||n>24||i>=n||
+      (rate!=44100&&rate!=48000)||count<2||count>310000||(frames+=count)>53000000)return false;
    jobs.push_back({bank,art,i,count,rate,input.getPosition()});
    hits[bank][art].emplace_back();
-   for(int k=0;k<3;k++){
+   for(int k=0;k<(width==5?3:1);k++){
     int size=input.readInt();
-    if(size<1||size>2000000||!input.setPosition(input.getPosition()+size))return;
+    if(size<1||size>2000000||!input.setPosition(input.getPosition()+size))return false;
    }
   }
   std::atomic<int> next{0},done{0};
   auto load=[&]{
    OggVorbisAudioFormat format;
-   FileInputStream stream(dir.getChildFile("Live.gpb"));
+   FileInputStream stream(path);
    while(true){
     int j=next++;
     if(j>=int(jobs.size()))return;
     auto [kit,art,index,count,rate,offset]=jobs[j];
     if(!stream.setPosition(offset))return;
     auto& t=hits[kit][art][index];
-    t.width=5;t.rate=rate;t.pcm.resize(5*count);
+    t.width=width;t.rate=rate;t.pcm.resize(width*count);
     int pos=0;
-    for(int stem=0;stem<3;stem++){
+    for(int stem=0;stem<(width==5?3:1);stem++){
      int size=stream.readInt(),channels=stem==0?1:2;
      if(size<1||size>2000000)return;
      MemoryBlock data;
@@ -128,7 +135,7 @@ struct StudioBank {
      if(!reader->read(&b,0,count,0,true,true))return;
      for(int c=0;c<channels;c++,pos++){
       auto* p=b.getReadPointer(c);
-      for(int k=0;k<count;k++)t.pcm[k*5+pos]=int16_t(std::clamp(p[k],-1.f,1.f)*32767);
+      for(int k=0;k<count;k++)t.pcm[k*width+pos]=int16_t(std::clamp(p[k],-1.f,1.f)*32767);
      }
     }
     done++;
@@ -139,8 +146,9 @@ struct StudioBank {
   for(unsigned i=1;i<std::min(4u,std::thread::hardware_concurrency());i++)workers.emplace_back(load);
   load();
   for(auto& worker:workers)worker.join();
-  if(done!=376)return;
-  ready=true;
+  if(done!=num)return false;
+  for(int id=first;id<limit;id++)for(int art=0;art<8;art++)if(hits[id][art].empty())return false;
+  return true;
  }
 };
 struct Voice{

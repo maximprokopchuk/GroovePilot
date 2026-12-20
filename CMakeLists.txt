@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(GroovePilot VERSION 3.0.0 LANGUAGES C CXX)
+project(GroovePilot VERSION 4.0.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(FetchContent)
@@ -10,6 +10,7 @@ if(APPLE)
  list(APPEND formats AU)
 endif()
 juce_add_plugin(GroovePilot
+ ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon.png" EDITOR_WANTS_KEYBOARD_FOCUS TRUE
  COMPANY_NAME "Groove Pilot" BUNDLE_ID "music.groovepilot.instrument"
  PLUGIN_MANUFACTURER_CODE GvPl PLUGIN_CODE GvP1
  IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE
@@ -24,7 +25,7 @@ if(NOT APPLE)
  foreach(fmt IN LISTS formats)
   add_custom_command(TARGET GroovePilot_${fmt} POST_BUILD
    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${CMAKE_CURRENT_SOURCE_DIR}/sound/Live.gpb" "${CMAKE_CURRENT_SOURCE_DIR}/bank.bin"
+    "${CMAKE_CURRENT_SOURCE_DIR}/sound/Live.gpb" "${CMAKE_CURRENT_SOURCE_DIR}/sound/Sessions.gpb" "${CMAKE_CURRENT_SOURCE_DIR}/sound/Tama.gpb" "${CMAKE_CURRENT_SOURCE_DIR}/bank.bin"
     "$<TARGET_FILE_DIR:GroovePilot_${fmt}>")
  endforeach()
 endif()

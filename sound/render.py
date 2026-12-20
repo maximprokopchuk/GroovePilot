@@ -14,7 +14,9 @@ def render(kit, art, i, n, k, f, ch):
         return x[:, [ch[name] for name in names.split()]]
     oh = mic('OHLeft OHRight' if metal else 'OHL OHR')
     room = mic('AmbLeft AmbRight' if metal else 'AmbL AmbR')
-    if row == 0:
+    if kit==3 and row==0:
+        close=mic(f.parent.parent.name)[:,0]
+    elif row == 0:
         a, b = mic('KDrumInside KDrumOutside' if metal else 'Kdrum_back Kdrum_front').T
         close = a + b * (.50 if metal else .40) * (1 if np.sum(a*b)>0 else -1)
     elif row == 1:
@@ -24,7 +26,7 @@ def render(kit, art, i, n, k, f, ch):
         # Crashes have no spot mic. Use the nearest overhead as the direct channel.
         close = oh[:, 0 if art == 5 else 1]
     elif row in [2,3,4]:
-        close = mic('Ride' if row == 4 else 'Hihat')[:,0]
+        close = mic(('RideR' if kit==3 else 'Ride') if row == 4 else 'Hihat')[:,0]
     else:
         close = mic(f.parent.parent.name.split('_')[0])[:,0]
     def shape(a, hp, bands):
@@ -42,6 +44,7 @@ def render(kit, art, i, n, k, f, ch):
     room = shape(room,55,[])
     # Preserve arrival times across mics. Short fade to zero at the end of each take.
     stop = min(len(x), int(rate*[1.65,2.1,.95,3.8,4.8,6.2,2.6,3.2][row]))
+    if kit==3:stop = min(stop,int(rate*[1.4,1.8,.85,2.2,3.8,4.6,2.0,2.3][row]))
     streams = []
     for a in [close, oh, room]:
         a = a[:stop].copy()
@@ -52,7 +55,7 @@ def render(kit, art, i, n, k, f, ch):
         peak = np.max(np.abs(a))
         a *= min(.87/peak, .145/(rms+.063*peak))
         out = io.BytesIO()
-        sf.write(out,a,rate,format='OGG',subtype='VORBIS',compression_level=.32)
+        sf.write(out,a,rate,format='OGG',subtype='VORBIS',compression_level=.51 if kit==3 else .32)
         streams.append(out.getvalue())
     return struct.pack('<4BII',kit,art,i,n,rate,stop)+b''.join(struct.pack('<I',len(b))+b for b in streams)
 
@@ -60,7 +63,9 @@ if __name__ == '__main__':
     cache=Path('encoded')
     cache.mkdir(exist_ok=True)
     records=[]
-    for args in selection():
+    from muldjord import takes
+    extra="--metal" in sys.argv
+    for args in (takes() if extra else selection()):
         kit,art,i,n,k,f,ch=args
         if not f.exists():
             if '--partial' in sys.argv:continue
@@ -71,4 +76,4 @@ if __name__ == '__main__':
         records.append(path.read_bytes())
     print(len(records),sum(map(len,records)))
     if '--partial' not in sys.argv:
-        Path('Live.gpb').write_bytes(b'GPL3'+struct.pack('<I',len(records))+b''.join(records))
+        Path('Tama.gpb' if extra else 'Live.gpb').write_bytes((b'GPT4' if extra else b'GPL3')+struct.pack('<I',len(records))+b''.join(records))

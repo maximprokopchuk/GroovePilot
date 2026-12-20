@@ -14,14 +14,14 @@ public:
  BarPlan plan;int cached=-1,offPitch[8]={};double cachedBpm=0;
  unsigned generation=1,seen=0;
  SpinLock guard; Pattern state,p;
- std::atomic<bool> run{false},host{false};
+ std::atomic<bool> run{false},host{false},paused{false};
  std::atomic<int> step{-1},preview{-1},tempo{120};
  int off[8]={};
  #include "engine.h"
  double phase=0,sr=44100;bool playing=false;
  MidiBuffer output;
  Pilot():AudioProcessor(BusesProperties().withOutput("Out",AudioChannelSet::stereo(),true)){
-  state.select(0);p=state;
+  state.select(originals);p=state;
  }
  Pattern read(){SpinLock::ScopedLockType lock(guard);return state;}
  void write(const Pattern& a){SpinLock::ScopedLockType lock(guard);state=a;++generation;}
@@ -58,14 +58,15 @@ public:
    synced=true;bpm=jlimit(1.,999.,pos->getBpm().orFallback(bpm));
    if(auto ppq=pos->getPpqPosition()){phase=fmod(*ppq*480,duration);if(phase<0)phase+=duration;}
   }
-  if(host.exchange(synced)&&!synced)run=false;
+  if(synced)paused=false;
+  if(host.exchange(synced)&&!synced){run=false;paused=false;}
   bool active=synced||run.load();tempo=int(bpm+.5);
-  if(!active){phase=0;step=-1;}
+  if(!active&&!paused){phase=0;step=-1;}
   if(playing&&!active)for(auto& v:voices)v={};
   playing=active;
   int len=audio.getNumSamples();double delta=bpm*8/sr;
   auto it=midi.begin();
-  int r0=preview.exchange(-1);if(r0>=0)hit(r0,112);
+  int r0=preview.exchange(-1);if(r0>=0)hit(r0%8,r0<8?112:r0/8);
   for(int r=0;r<8;r++)if(off[r]){
    if(off[r]<=len||!active){output.addEvent(MidiMessage::noteOff(10,offPitch[r]),active?off[r]-1:0);off[r]=0;}else off[r]-=len;
   }
@@ -88,7 +89,7 @@ public:
     }
    }
    phase=fmod(phase+len*delta,duration);
-  }else{currentPart=-1;currentBar=0;}
+  }else if(!paused){currentPart=-1;currentBar=0;}
   auto gen=output.begin();
   for(int i=0;i<len;i++){
    auto trigger=[&](auto& cur,auto end,bool external){

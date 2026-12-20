@@ -3,10 +3,10 @@
 int suite(){
  File dir=File::getCurrentWorkingDirectory();
  Pattern a;a.select(0);
- BaseBeat legacy=a;legacy.version=1;
+ BaseBeat legacy=a;legacy.version=1;legacy.kit=0;
  static_assert(sizeof(BaseBeat)==600);
  Pilot pilot;pilot.setStateInformation(&legacy,sizeof legacy);
- CHECK_GP(pilot.read().version==3&&pilot.read().count==0&&pilot.read().v[0][0]==legacy.v[0][0]);
+ CHECK_GP(pilot.read().version==4&&pilot.read().kit==0&&pilot.read().count==0&&pilot.read().v[0][0]==legacy.v[0][0]);
  Pattern wrong=a;wrong.count=17;CHECK_GP(!decodeState(a,&wrong,sizeof wrong));
  wrong=a;wrong.mapping[2]=wrong.mapping[1];CHECK_GP(!decodeState(a,&wrong,sizeof wrong));
  for(int i=0;i<total;i++)for(int j=0;j<16;j++){
@@ -75,10 +75,10 @@ int suite(){
  std::cout<<"Song OK: "<<markers<<" markers and "<<actual.size()<<" hits"<<std::endl;
  pilot.run=false;pilot.step=-1;pilot.currentPart=-1;pilot.currentBar=0;
  std::unique_ptr<Panel> panel(static_cast<Panel*>(pilot.createEditor()));
- for(int page:{2,3,1}){
+ for(int page:{2,3,4,1}){
   panel->setTestPage(page);
   auto img=panel->createComponentSnapshot(panel->getLocalBounds());
-  FileOutputStream outImg(dir.getChildFile(page==2?"Song.png":page==3?"Mixer.png":"Studio.png"));
+  FileOutputStream outImg(dir.getChildFile(page==2?"Song.png":page==3?"Mixer.png":page==4?"Library.png":"Studio.png"));
   outImg.setPosition(0);outImg.truncate();PNGImageFormat().writeImageToStream(img,outImg);
  }
  // Exercise actual editor hit targets, including the resized Groove view.
@@ -100,9 +100,10 @@ int suite(){
  click(865,30);CHECK_GP(pilot.read().count==11);
  click(683,562);CHECK_GP(!pilot.read().song);
  panel->setSize(896,646);
- int before=pilot.read().v[0][1];click(220,577);
- CHECK_GP(bool(before)!=bool(pilot.read().v[0][1]));
- click(298,76);click(970,562);CHECK_GP(pilot.read().parts[9].clip.v[0][1]==pilot.read().v[0][1]);
+ CHECK_GP(pilot.read().cycle[0]==1); // the second step repeats source step zero
+ int before=pilot.read().v[0][0];click(220,577);
+ CHECK_GP(bool(before)!=bool(pilot.read().v[0][0]));
+ click(298,76);click(970,562);CHECK_GP(pilot.read().parts[9].clip.v[0][0]==pilot.read().v[0][0]);
  click(403,82);click(670,140);CHECK_GP(pilot.read().song&&pilot.read().kit==4&&pilot.read().mix.room==14);
  click(1014,229);CHECK_GP(pilot.read().mix.channel[0].mute==1);
  click(1057,278);CHECK_GP(pilot.read().mix.channel[1].solo==1);

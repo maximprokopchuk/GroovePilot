@@ -6,12 +6,12 @@
 #include "v2tests.h"
 #include "v3tests.h"
 int main(){
- ScopedJuceInitialiser_GUI gui; SharedResourcePointer<StudioBank> bank;CHECK_GP(bank->ready&&bank->classic);
+ ScopedJuceInitialiser_GUI gui; SharedResourcePointer<StudioBank> bank;CHECK_GP(bank->ready&&bank->classic&&bank->sessions&&bank->tama);
  if(int rc=v3suite())return rc;
  if(int rc=suite())return rc;
  if(int code=renderDemo())return code; Pilot p;p.prepareToPlay(48000,512);
  File dir=File::getCurrentWorkingDirectory();
- for(int i=0;i<total;i++){
+ for(int i=0;i<originals;i++){
   Pattern a;a.select(i);a.kit=i%3;
   if(!exportMidi(a,dir.getChildFile("Grooves/"+String(library[i].style)+" - "+library[i].name+".mid")))return 1;
   p.write(a);p.run=true;
@@ -26,7 +26,7 @@ int main(){
   if(hits!=expected||stops!=hits||!(peak>.1&&peak<=1))return 2;
   MemoryBlock mem;p.getStateInformation(mem);p.write(Pattern{});p.setStateInformation(mem.getData(),mem.getSize());auto b=p.read();if(memcmp(&a,&b,sizeof a))return 3;
  }
- Pattern a;a.select(0);p.write(a);p.step=-1;p.run=false;
+ Pattern a;a.select(originals);p.write(a);p.step=-1;p.run=false;
  std::unique_ptr<AudioProcessorEditor> panel(p.createEditor());
  auto img=panel->createComponentSnapshot(panel->getLocalBounds());
  FileOutputStream out(dir.getChildFile("Pilot.png"));out.setPosition(0);out.truncate();PNGImageFormat().writeImageToStream(img,out);

@@ -1,7 +1,22 @@
-GROOVE PILOT 3.0   /   Beta 1
+GROOVE PILOT 4.0   /   Beta 1
+
+Library offers 3,600 new four-bar patterns. Search by name and filter by
+style, feel, pulse or part. Click the star to save a favourite. Click the
+triangle to play. Space pauses or resumes local playback with editor focus.
+In Groove drag notes vertically or right-click for exact velocity (1–127).
+Drag MIDI Bar N sends the displayed bar to the DAW. Drag MIDI 4 bars sends the full
+loop. Click either handle to save MIDI. The Song handle exports all parts.
+
+В Library есть 3600 новых партий. Выбери стиль и пульсацию, нажми
+треугольник для прослушивания. Пробел ставит локальный плеер на паузу
+и продолжает с той же позиции. В Groove потяни удар вверх или вниз.
+Нажми правой кнопкой и введи velocity от 1 до 127. Для переноса в DAW
+тащи Drag MIDI Bar N (один такт) или Drag MIDI 4 bars (весь грув). Клик сохраняет MIDI.
+В Kit появились Muldjord и пять наборов AVL. Монофонические звуки AVL идут
+только через Direct. Лицензии на звуки и образцы подписей в NOTICE.txt.
 
 Install with the PKG, EXE or DEB for your system. Close your DAW before
-upgrading. Keep Live.gpb and bank.bin together in the installed location.
+upgrading. Keep Live.gpb, Sessions.gpb, Tama.gpb and bank.bin together in the installed location.
 Scan for instruments, load Groove Pilot, and select Play or use DAW sync.
 First load decodes the studio samples into shared memory. Allow a few seconds.
 
@@ -13,7 +28,7 @@ sounds use Direct only. MIDI only silences the entire audio engine.
 Studio > Load WAV uses the first four bars of a guitar or bass recording
 to drive the kick. Set BPM and grid first. Start the audio on beat one.
 Save writes a .gpilot session with active imported one-shots. Back up
-older projects before saving in v3. MIDI export carries notes only.
+older projects before saving in v4. MIDI export carries notes only.
 
 Установи сборку для своей системы и обнови список плагинов в DAW.
 При первом запуске загрузка банков занимает несколько секунд.

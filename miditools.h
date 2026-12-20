@@ -30,13 +30,14 @@ static bool loadMidi(Pattern& a,File f,bool drums){
  }
  a=b;return true;
 }
-static bool exportMidi(const Pattern& a,File f){
+static bool exportMidi(const Pattern& a,File f,int selectedBar=-1){
+ if(selectedBar>=a.bars()||selectedBar< -1)return false;
  MidiMessageSequence seq;
  auto add=[&](MidiMessage m,int t){m.setTimeStamp(t);seq.addEvent(m);};
  add(MidiMessage::tempoMetaEvent(60000000/std::max(1,a.bpm)),0);add(MidiMessage::timeSignatureMetaEvent(4,4),0);
- int length=a.bars();
+ int length=selectedBar>=0?1:a.bars();
  for(int bar=0;bar<length;bar++){
-  BarPlan plan;plan.build(a,bar,a.bpm);
+  BarPlan plan;plan.build(a,selectedBar>=0?selectedBar:bar,a.bpm);
   if(plan.section>=0&&!plan.local)add(MidiMessage::textMetaEvent(6,labels[a.parts[plan.section].label]),1920*bar);
   for(int j=0;j<plan.size;j++){
    auto h=plan.hits[j];int t=1920*bar+h.tick,n=a.mapping[h.row];
