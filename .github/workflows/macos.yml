@@ -1,0 +1,21 @@
+name: macOS universal installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [build/mac-beta1]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash packaging/macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GroovePilot-macOS
+          path: GroovePilot-*.pkg*
+          if-no-files-found: error
