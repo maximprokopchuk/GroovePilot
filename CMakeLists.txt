@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.22)
+project(GroovePilot VERSION 1.0.0 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+include(FetchContent)
+FetchContent_Declare(JUCE URL "${CMAKE_CURRENT_SOURCE_DIR}/JUCE-8.0.6.tar.gz" URL_HASH SHA256=95752f8e8b37d802b4c10182bc757de7d88f0c8899e879afa8798589be306a11)
+FetchContent_MakeAvailable(JUCE)
+set(formats VST3 Standalone)
+if(APPLE)
+ list(APPEND formats AU)
+endif()
+juce_add_plugin(GroovePilot
+ COMPANY_NAME "Groove Pilot" BUNDLE_ID "music.groovepilot.instrument"
+ PLUGIN_MANUFACTURER_CODE GvPl PLUGIN_CODE GvP1
+ IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE
+ FORMATS ${formats} VST3_CATEGORIES Instrument Drum PRODUCT_NAME "Groove Pilot")
+juce_add_binary_data(Bank SOURCES bank.bin)
+target_sources(GroovePilot PRIVATE main.cpp editor.h rhythm.h)
+target_compile_definitions(GroovePilot PUBLIC GP_CMAKE=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_USE_WINDOWS_MEDIA_FORMAT=0)
+target_link_libraries(GroovePilot PRIVATE Bank juce::juce_audio_utils)

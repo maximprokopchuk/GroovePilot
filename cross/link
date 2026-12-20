@@ -1,0 +1,14 @@
+#!/bin/bash
+cd /tmp/$1
+obj=$(ls *.o|grep -v audio_plugin_client)
+if [[ $1 = linux ]];then
+ libs="-pthread -ldl -lrt -l:libasound.so.2 -l:libfontconfig.so.1 -l:libfreetype.so.6 -Wl,-z,noexecstack -Wl,--no-undefined"
+ g++ -s -shared $obj audio_plugin_client_VST3.o $libs -o Pilot.so 2>vst.err
+ g++ -s $obj audio_plugin_client_Standalone.o $libs -o Pilot 2>app.err
+else
+ libs="-static -static-libgcc -static-libstdc++ -s -ldcomp -lsapi -lwinmm -lwininet -lws2_32 -lole32 -luuid -lcomdlg32 -lgdi32 -lshlwapi -lversion -limm32 -ldwmapi -loleaut32 -lcomctl32 -lwinspool -lsetupapi -liphlpapi -lbcrypt -ldbghelp -ld2d1 -ldwrite -ldxgi -ld3d11 -lwindowscodecs -lksuser -lstrmiids -lwinhttp -lrpcrt4 -luxtheme -lpowrprof -luserenv -lurlmon"
+ c=/tmp/dev/usr/bin/x86_64-w64-mingw32-g++-posix
+ $c -shared $obj audio_plugin_client_VST3.o $libs -o Pilot.vst3 2>vst.err
+ $c -mwindows $obj audio_plugin_client_Standalone.o $libs -o Pilot.exe 2>app.err
+fi
+head -5 vst.err;head -5 app.err;ls -lh Pilot*

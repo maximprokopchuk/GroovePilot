@@ -1,0 +1,16 @@
+#!/bin/bash
+export PATH=/tmp/dev/usr/bin:$PATH
+j=/tmp/JUCE-8.0.6/modules
+o=/tmp/$1
+mkdir -p $o
+d=/tmp/dev/usr/include
+c="g++ -fPIC -fvisibility=hidden -I$d -I$d/freetype2 -I$d/x86_64-linux-gnu"
+if [[ $1 = win ]];then c="x86_64-w64-mingw32-g++-posix -fpermissive -Wa,-mbig-obj -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -DNTDDI_VERSION=0x0A000006 -DNOMINMAX";fi
+for m in ${@:2};do
+f=$j/juce_${m%_*}/juce_$m.cpp
+[[ -e $f ]] || f=$j/juce_$m/juce_$m.cpp
+[[ $m = main ]] && f=main.cpp
+[[ $m = audio_plugin_client_Standalone ]] && c="$c -DAPP"
+echo $1 $m
+$c -std=c++20 -O0 -DNDEBUG -w -include config.h -I$j -I$j/juce_audio_processors/format_types/VST3_SDK -c $f -o $o/$m.o 2>$o/$m.log || head $o/$m.log
+done

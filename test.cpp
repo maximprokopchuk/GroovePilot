@@ -1,0 +1,28 @@
+#include "main.cpp"
+#include <iostream>
+#include <fstream>
+#include "demo.h"
+int main(){
+ ScopedJuceInitialiser_GUI gui;
+ if(int code=renderDemo())return code; Pilot p;p.prepareToPlay(48000,512);
+ File dir=File::getCurrentWorkingDirectory();
+ for(int i=0;i<total;i++){
+  Pattern a;a.select(i);a.kit=i%3;
+  if(!exportMidi(a,dir.getChildFile("Grooves/"+String(library[i].style)+" - "+library[i].name+".mid")))return 1;
+  p.write(a);p.run=true;
+  double peak=0;int hits=0,stops=0,expected=0;
+  for(auto& row:a.v)for(auto x:row)expected+=x>0;
+  for(int j=0;j<750;j++){
+   AudioBuffer<float>b(2,512);MidiBuffer m;p.processBlock(b,m);
+   peak=std::max(peak,double(b.getMagnitude(0,512)));
+   for(auto e:m){hits+=e.getMessage().isNoteOn();stops+=e.getMessage().isNoteOff();}
+  }
+  std::cout<<i<<" "<<hits<<" "<<stops<<" "<<expected<<" "<<peak<<std::endl;
+  if(hits!=expected||stops!=hits||!(peak>.1&&peak<=1))return 2;
+  MemoryBlock mem;p.getStateInformation(mem);p.write(Pattern{});p.setStateInformation(mem.getData(),mem.getSize());auto b=p.read();if(memcmp(&a,&b,sizeof a))return 3;
+ }
+ Pattern a;a.select(0);p.write(a);p.step=-1;p.run=false;
+ std::unique_ptr<AudioProcessorEditor> panel(p.createEditor());
+ auto img=panel->createComponentSnapshot(panel->getLocalBounds());
+ FileOutputStream out(dir.getChildFile("Pilot.png"));out.setPosition(0);out.truncate();PNGImageFormat().writeImageToStream(img,out);
+}
