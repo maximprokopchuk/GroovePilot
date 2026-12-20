@@ -1,66 +1,74 @@
 # Groove Pilot · 1.0 Beta
 
-Барабанный инструмент для DAW и отдельное приложение. Выбери грув, подстрой рисунок под рифф и перетащи четыре такта MIDI на дорожку. Можно играть встроенными акустическими барабанами или направить партию в EZdrummer.
+**English** · [Русский](README.ru.md)
 
-[Релиз и установщики](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v1.0.0-beta.1) · [Демо MP3](GroovePilot-demo.mp3) · [Подробная инструкция](README.txt)
+Pick a groove, fit the kick to your riff and drag four bars of MIDI into your DAW. Groove Pilot runs as a plug-in or a standalone drum instrument. Play the built-in acoustic kits or send the part to EZdrummer.
 
-![Редактор Groove Pilot с открытой библиотекой грувов](Pilot.png)
+![Groove browser, instrument density controls and four-bar editor](Pilot.png)
 
-## Установка
+## Downloads
 
-Закрой DAW перед установкой. Скачай установщик по ссылкам в описании бета-релиза или открой [папку загрузок](https://github.com/maximprokopchuk/GroovePilot/tree/b841192c04412f55c0aacd8621a430eb059ecc8a). Контрольные суммы приведены в SHA256SUMS.txt.
+Sign in to GitHub with access to this private repository. Each installer includes the sound library. The MIDI pack is optional.
 
-| Платформа | Файл | Статус |
-|---|---|---|
-| Windows 10/11 x64 | `GroovePilot-1.0-beta-win64.exe` | Экспериментальная сборка MinGW без цифровой подписи. Запуск в Windows не проверен |
-| Debian 13 x86-64 | `groove-pilot_1.0.0~beta1_amd64.deb` | Linux VST3 проверен в Pedalboard. Для других дистрибутивов нужна совместимая среда |
-| macOS | [Сценарий сборки](Build-macOS.command) | Только исходники. Сборка не проверена |
-| Любая DAW с импортом MIDI | `GroovePilot-MIDI.zip` | 36 исходных грувов и 576 сгенерированных вариаций |
+| Platform | Download | Includes |
+| --- | --- | --- |
+| macOS 12+ · Apple Silicon and Intel | [Universal PKG](https://github.com/maximprokopchuk/GroovePilot/raw/c303d35491fd0a0d5e606bd376d5d291d6ef5ef7/GroovePilot-1.0-beta-universal.pkg) | Standalone app, Audio Unit and VST3 |
+| Windows 10/11 · x64 | [EXE installer](https://github.com/maximprokopchuk/GroovePilot/raw/c303d35491fd0a0d5e606bd376d5d291d6ef5ef7/GroovePilot-1.0-beta-win64.exe) | Choose the app, VST3 or both |
+| Debian 13 · amd64 | [DEB package](https://github.com/maximprokopchuk/GroovePilot/raw/c303d35491fd0a0d5e606bd376d5d291d6ef5ef7/groove-pilot_1.0.0~beta1_amd64.deb) | Standalone app and VST3 |
+| Any DAW with MIDI import | [MIDI pack](https://github.com/maximprokopchuk/GroovePilot/raw/c303d35491fd0a0d5e606bd376d5d291d6ef5ef7/GroovePilot-MIDI.zip) | 36 grooves and 576 generated variations |
+| Audio preview | [MP3 demo](https://github.com/maximprokopchuk/GroovePilot/raw/c303d35491fd0a0d5e606bd376d5d291d6ef5ef7/GroovePilot-demo.mp3) | Rock, metal and blues |
+| File verification | [SHA-256 checksums](https://github.com/maximprokopchuk/GroovePilot/raw/c303d35491fd0a0d5e606bd376d5d291d6ef5ef7/SHA256SUMS.txt) | All five downloads |
 
-**Windows.** Запусти установщик с правами администратора. Выбери VST3, отдельное приложение или оба компонента. Плагин устанавливается в `C:\Program Files\Common Files\VST3`. Приложение появится в меню «Пуск». Удаление доступно через «Установленные приложения».
+[Beta release](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v1.0.0-beta.1) · [Browse files](https://github.com/maximprokopchuk/GroovePilot/tree/c303d35491fd0a0d5e606bd376d5d291d6ef5ef7)
 
-**Linux.** Из каталога загрузок выполни
+## Install
+
+Close your DAW first. After installation, reopen it, rescan plug-ins and add Groove Pilot to an instrument track.
+
+**macOS.** Open the PKG and follow Installer. The app goes in `/Applications`, the AU in `/Library/Audio/Plug-Ins/Components` and the VST3 in `/Library/Audio/Plug-Ins/VST3`. In Logic Pro, select the Audio Unit. The beta package has no Developer ID signature or Apple notarization. Gatekeeper may block it. Verify the checksum and source before approving installation. The build checks both CPU architectures and bundle signatures. Playback in a Mac DAW has not been tested.
+
+**Windows.** Run the EXE as administrator. The app appears in the Start menu and the VST3 goes in `C:\Program Files\Common Files\VST3`. Remove it through Installed apps. This experimental MinGW build is unsigned and has not been run on Windows.
+
+**Debian.** From your download directory, run
 
 ```bash
 sudo apt install ./groove-pilot_1.0.0~beta1_amd64.deb
 groove-pilot
 ```
 
-Плагин устанавливается в `/usr/lib/vst3`. Для удаления выполни `sudo apt remove groove-pilot`.
+The VST3 goes in `/usr/lib/vst3`. Remove the package with `sudo apt remove groove-pilot`. The Linux VST3 was tested in Pedalboard.
 
-После установки обнови список плагинов в DAW и создай инструментальную дорожку с Groove Pilot.
+## Make your first groove
 
-## Первый грув
+1. Turn down your monitors. Choose a genre under **All styles** and press the triangle beside a groove. The browser has 36 starting grooves. Import the extra MIDI files directly into your DAW.
+2. **Kit** cycles through Colombo, Pacific and Colombo Drive, a processed Colombo preset. Changing kits keeps the rhythm.
+3. **Pulse** sets the subdivision. **Feel** switches between Half, Normal and Double at the same BPM. Adjust **Density** for each instrument.
+4. Click a step to add or remove a hit. Right-click to cycle through velocities. Use **L** to lock a row before choosing **Variation** or **Simplify**. Selecting a different groove clears locks and edits.
+5. Click **Drag / Save MIDI** to save a file or drag it to a compatible host. **Sync** follows the DAW transport. **Free** lets you start and stop the loop yourself.
 
-1. Убавь громкость. В **All styles** выбери жанр и нажми треугольник рядом с битом. Встроенная библиотека содержит 36 грувов. Дополнительные MIDI-вариации открываются в DAW.
-2. **Kit** меняет звук независимо от жанра. Доступны Colombo, Pacific и обработанный пресет Colombo Drive.
-3. **Pulse** задаёт пульсацию. **Feel** переключает Half, Normal и Double без смены BPM. **Density** регулирует количество ударов.
-4. В сетке левый клик добавляет или убирает удар, правый меняет его силу. Закрепи удачные строки кнопкой **L** перед **Variation** или **Simplify**. Выбор другого грува сбрасывает блокировки.
-5. Нажми **Drag / Save MIDI** для сохранения файла или перетащи кнопку на дорожку DAW. Режим **Sync** следует транспорту проекта, **Free** даёт ручное управление.
+### EZdrummer
 
-### Работа с EZdrummer
-
-Перетащи MIDI на дорожку EZdrummer и останови Groove Pilot в режиме Free, чтобы избежать удвоения. Для игры вживую выбери **MIDI only** и направь MIDI-выход плагина в EZdrummer, если DAW поддерживает такую маршрутизацию.
+Drag the exported MIDI to your EZdrummer track. Switch Groove Pilot to **Free** and stop it to avoid doubling. For live routing, select **MIDI only** and connect the plug-in’s MIDI output to EZdrummer in a host that supports this setup.
 
 | Kick | Snare | Hi-hat | Open hat | Ride | Crash | High tom | Floor tom |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | 36 | 38 | 42 | 46 | 51 | 49 | 48 | 41 |
 
-Цикл ограничен четырьмя тактами 4/4. Экспорт MIDI Type 0, канал 10, 480 PPQ. Импорта в редактор и отдельных карт артикуляций EZdrummer пока нет.
+The loop is four bars of 4/4. MIDI export uses Type 0, channel 10 and 480 PPQ. The editor does not yet support MIDI import or custom articulation maps.
 
-## Сборка
+## Build from source
 
-Нужны CMake 3.22+, компилятор C++20 и системные зависимости JUCE. Архив JUCE 8.0.6 и банк звуков включены. В Linux установи инструменты сборки, pkg-config и заголовки ALSA, FreeType, Fontconfig, X11, Xext, Xinerama, Xrandr, Xcursor, Xrender, Xcomposite. На Windows используй Visual Studio 2022 с C++, на macOS — Xcode Command Line Tools.
+Use CMake 3.22+, a C++20 compiler and JUCE system dependencies. The repository includes JUCE 8.0.6 and the sound bank. On macOS use Xcode Command Line Tools, on Windows use Visual Studio 2022 with C++. On Linux install pkg-config and development headers for ALSA, FreeType, Fontconfig, X11, Xext, Xinerama, Xrandr, Xcursor, Xrender and Xcomposite.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --parallel 3
 ```
 
-Результат находится в `build/GroovePilot_artefacts/Release`. На macOS можно запустить `bash Build-macOS.command`. Для воспроизведения экспериментальных сборок см. [заметки по кросс-компиляции](cross/README.txt). Сценарии в [packaging](packaging) запускаются из отдельного каталога рядом с распакованными папками Windows и Linux. Для NSIS 3 используй флаг `-NOCD`.
+Find native builds in `build/GroovePilot_artefacts/Release`. To create the universal installer on macOS, run `bash packaging/macos.sh` from the repository root. See [packaging scripts](packaging) and [cross-compilation notes](cross/README.txt).
 
-## Проверки и лицензии
+## Tests and licenses
 
-Тест движка проверяет число MIDI-событий, наличие аудиосигнала и восстановление состояния для всех 36 грувов. [Тест транспорта](demo.h) охватывает 90, 120 и 160 BPM. Демо содержит Backbeat Drive, Iron Gallop и Porch Shuffle. Совместимость с конкретной DAW требует проверки.
+[Engine tests](test.cpp) check note counts, audio output and state restoration for all 36 grooves. [Transport tests](demo.h) cover 90, 120 and 160 BPM. The demo plays Backbeat Drive, Iron Gallop and Porch Shuffle.
 
-Код проекта и JUCE распространяются на условиях [AGPLv3](AGPL-3.0). Для VST3 SDK используется [GPLv3](SDK-LICENSE.txt). [Colombo](samples/Colombo.txt) — Marcos Guglielmetti, GPL-2.0-or-later с исключением для композиций. Pacific — Luc Tanguay и Bransin James Anderson, [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/). Эта лицензия также применяется к демо. Подробности обработки записей и сведения об авторах приведены в [инструкции](README.txt) и [уведомлениях](samples/CREDITS). Сэмплы Toontrack не входят в комплект.
+Project code and JUCE use [AGPLv3](AGPL-3.0). The VST3 SDK uses the [GPLv3 option](SDK-LICENSE.txt). [Colombo](samples/Colombo.txt) by Marcos Guglielmetti is GPL-2.0-or-later with a composition exception. Pacific by Luc Tanguay and Bransin James Anderson and the demo are [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/). See [sample credits](samples/CREDITS) and [processing details](README.txt). No Toontrack samples are included.
