@@ -75,7 +75,7 @@ int suite(){
  std::cout<<"Song OK: "<<markers<<" markers and "<<actual.size()<<" hits"<<std::endl;
  pilot.run=false;pilot.step=-1;pilot.currentPart=-1;pilot.currentBar=0;
  std::unique_ptr<Panel> panel(static_cast<Panel*>(pilot.createEditor()));
- for(int page:{2,3,4,1}){
+ for(int page:{2,3,1}){
   panel->setTestPage(page);
   auto img=panel->createComponentSnapshot(panel->getLocalBounds());
   FileOutputStream outImg(dir.getChildFile(page==2?"Song.png":page==3?"Mixer.png":page==4?"Library.png":"Studio.png"));

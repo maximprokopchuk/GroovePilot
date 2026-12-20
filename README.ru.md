@@ -1,36 +1,61 @@
-# Groove Pilot 3 · Бета 1
+# Groove Pilot 4 · Бета 1
 
-[English](README.md) · **Русский** · [Описание релиза](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v3.0.0-beta.1)
+[English](README.md) · **Русский** · [Описание релиза](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v4.0.0-beta.1)
 
-Выбери грув, настрой звук каждого барабана, собери песню по секциям или перетащи MIDI в DAW. В третьей версии появились 376 записей живой установки, микшер и Audio Follow.
+Выбери ритм, попробуй разные установки, отредактируй отдельные удары и перетащи партию в DAW. В версии 4 появились **3600 новых четырёхтактовых грувов**, шесть звуковых банков и библиотека с поиском.
 
-![Микшер Groove Pilot 3](Mixer.png)
+![В библиотеке выбран Power Metal](Library.png)
 
 ## Загрузки
 
-Войди в GitHub с аккаунта, у которого есть доступ к приватному репозиторию. Все три новых набора и прежние звуки входят в каждый установщик.
+Войди в GitHub с доступом к приватному репозиторию. Все банки и грувы уже входят в каждый установщик. Архив MIDI нужен для использования партий в других инструментах и DAW.
 
 | Платформа или файл | Скачать | В комплекте |
 |---|---|---|
-| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/GroovePilot-3.0-beta-universal.pkg) | Standalone · AU · VST3 |
-| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/GroovePilot-3.0-beta-win64.exe) | Standalone · VST3 |
-| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/groove-pilot_3.0.0~beta1_amd64.deb) | Standalone · VST3 |
-| Сравнение банков · 30 с | [MP3](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/GroovePilot-3-compare.mp3) | Один грув с тремя установками |
-| Стили · 30 с | [MP3](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/GroovePilot-3-styles.mp3) | Рок, метал и блюз |
-| Выход плагина · 50 с | [FLAC](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/GroovePilot-3-studio.flac) | Пять примеров без выравнивания громкости |
-| Примеры | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/GroovePilot-3-examples.zip) | Проекты .gpilot, MIDI и WAV для Audio Follow |
-| Библиотека MIDI | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/GroovePilot-MIDI.zip) | 36 грувов и 576 вариаций |
-| Контрольные суммы | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/raw/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21/SHA256SUMS.txt) | Проверка восьми загрузок |
+| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/GroovePilot-4.0-beta-universal.pkg) | Standalone · AU · VST3 |
+| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/GroovePilot-4.0-beta-win64.exe) | Standalone · VST3 |
+| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/groove-pilot_4.0.0~beta1_amd64.deb) | Standalone · VST3 |
+| MIDI · 3600 грувов | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/GroovePilot-4-MIDI.zip) | По 1200 для рока, метала и блюза |
+| Новые банки · 62 с | [MP3](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/GroovePilot-4-sessions.mp3) | Шесть установок из версии 4 |
+| Демо · 48 кГц | [FLAC](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/GroovePilot-4-sessions.flac) | Стереозапись выхода инструмента |
+| Проекты | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/GroovePilot-4-examples.zip) | Шесть .gpilot, MIDI и рифф WAV |
+| Контрольные суммы | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/raw/35ac7793d43bd85eb263df8ca20f018597d9fe74/SHA256SUMS.txt) | Проверка семи файлов |
 
-[Все файлы](https://github.com/maximprokopchuk/GroovePilot/tree/d5a8eaf32ba5594b7c3b75f3c2e5bff9a3d68e21) · [Версия 2](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v2.0.0-beta.1)
+[Все файлы](https://github.com/maximprokopchuk/GroovePilot/tree/35ac7793d43bd85eb263df8ca20f018597d9fe74) · [Версия 3](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v3.0.0-beta.1)
 
-**При обновлении с v1 или v2** сохрани копии проектов. Третья версия заменяет плагин и читает настройки прошлых версий. Открыть новый файл в прежней версии не получится.
+**Перед обновлением** сохрани копии проектов. Версия 4 заменяет плагин и читает старые сессии. Предыдущие версии не откроют файлы, сохранённые в v4. Установщики для macOS и Windows без коммерческой цифровой подписи.
 
-## С чего начать
+## Как найти грув
 
-В сравнении банков каждые десять секунд меняется установка. Сначала играет **DRS Rock**, затем **Crocell Metal** и **DRS Brushes**. У всех одна партия при 108 BPM и одинаковые настройки микшера. Обрати внимание на тихие удары малого и переход с закрытого хэта на открытый. В демо по стилям после рока с 0:10 идёт двойная бочка, с 0:18 — шаффл щётками.
+В **Library** по 12 подстилей для рока, метала и блюза, в каждом по 100 грувов. В режиме **All** доступны ещё 36 прежних партий. Новая коллекция составлена программно из ритмических шаблонов. У всех 3600 партий различается рисунок бочки и малого даже без учёта темпа, силы удара и микросдвигов.
 
-Распакуй примеры. Выбери **Open → Take-1.gpilot**, переключи **Sync** на **Free** и нажми **Play**. Сравни установки через **Kit** сверху, сохраняя настройки микшера. В Take-4 услышишь двойную педаль при 160 BPM, в Take-5 — шаффл при 90 BPM. В **Example.gpilot** есть песня из девяти секций на десять тактов.
+1. Выбери Rock, Metal или Blues. Отфильтруй по подстилю, пульсации, ощущению темпа и части песни или воспользуйся поиском. Звезда сохраняет избранное на компьютере. **Reset** сбрасывает фильтры.
+2. Нажми треугольник для прослушивания. Листай колёсиком, трекпадом или полосой прокрутки. Стрелки вверх и вниз выбирают соседние грувы. **Use kit** и **Use BPM** подставляют рекомендуемые установку и темп. Оставь их выключенными, чтобы сравнить ритмы с текущими настройками.
+3. **Edit in Groove** открывает редактор, **+ Add to song** добавляет секцию в песню. Выбор из списка заменяет редактируемую партию. Её можно вернуть кнопкой Undo.
+
+## Пробел, velocity и перенос MIDI
+
+![Числовой редактор velocity и две ручки переноса MIDI](Velocity.png)
+
+- **Пробел** ставит локальный плеер на паузу и продолжает с той же позиции. **Stop** возвращает в начало. Сначала кликни в интерфейсе плагина вне поля ввода. В режиме Sync во время воспроизведения транспортом управляет DAW. Некоторые хосты оставляют пробел за собой.
+- Потяни удар вверх или вниз. Для точной подстройки удерживай Shift. Правый клик по удару позволяет ввести **velocity от 1 до 127**. Подтверди значение клавишей Enter. Колёсико и кнопки минус и плюс меняют значение по единице. Обычный клик добавляет или удаляет ноту. Если включён Cycle, меняется исходный повторяемый шаг.
+- **Для одного такта** нажми 1, 2, 3 или 4 в Groove. Автоматическое переключение Follow отключится. Перетащи на MIDI-дорожку зелёную ручку **Drag MIDI Bar N**. Номер фиксируется в начале перетаскивания. Полученный клип начинается с нуля и длится один такт.
+- **Drag MIDI 4 bars** переносит весь грув. **Drag MIDI song** переносит аранжировку. Если DAW не принимает перетаскивание, кликни по той же ручке и сохрани .mid.
+
+## Новые записи
+
+В архиве шесть проектов в порядке звучания демо. Открой .gpilot, выбери Free и нажми пробел.
+
+| Проект | Установка | Грув |
+|---|---|---|
+| Session-1 | Black Pearl | Classic Rock · 108 BPM |
+| Session-2 | Red Zeppelin | Hard Rock · 128 BPM |
+| Session-3 | Muldjord | Power Metal · 160 BPM |
+| Session-4 | Blonde Bop | Texas Shuffle · 126 BPM |
+| Session-5 | Bop Hot Rods | Slow Blues · 62 BPM |
+| Session-6 | Busk Cajon | Delta Stomp · 88 BPM |
+
+В Muldjord 104 многомикрофонные записи, включая две отдельные бочки. В пяти наборах AVL суммарно 400 позиций с моносэмплами, по пять уровней динамики на артикуляцию. Они идут через **Direct**. На повторных ударах движок чередует соседние слои. В Busk Cajon строки управляют кахоном, шейкером, тамбурином, тарелкой и конгами. Часть дополнительных звуков общая для нескольких установок AVL.
 
 ## Mixer
 
@@ -52,7 +77,7 @@
 
 ![Библиотека грувов, установка и сетка](Pilot.png)
 
-Выбери жанр и нажми треугольник у нужного грува. Кнопка **16 groove presets** открывает по 16 вариантов для каждого из 36 грувов. **Kit** задаёт общий звук для строк, где в Source выбран Kit. **Pulse** задаёт пульсацию, **Feel** меняет положение малого без смены BPM, **Density** регулирует количество ударов.
+Выбери жанр и нажми треугольник у нужного грува. Кнопка **16 groove presets** открывает по 16 вариантов для выбранного грува. **Kit** задаёт общий звук для строк, где в Source выбран Kit. **Pulse** задаёт пульсацию, **Feel** меняет положение малого без смены BPM, **Density** регулирует количество ударов.
 
 Левый клик в сетке добавляет или убирает удар, правый меняет его силу. Перед **Variation** или **Simplify** закрепи нужные строки кнопкой **L**. Выбор другого грува или пресета сбрасывает сетку и блокировки. В режиме **Sync** воспроизведением управляет DAW, в режиме **Free** — сам плагин.
 
@@ -85,11 +110,11 @@
 **Linux.** Из каталога загрузок выполни
 
 ```bash
-sudo apt install ./groove-pilot_3.0.0~beta1_amd64.deb
+sudo apt install ./groove-pilot_4.0.0~beta1_amd64.deb
 groove-pilot
 ```
 
-Плагин устанавливается в `/usr/lib/vst3`. Для удаления выполни `sudo apt remove groove-pilot`. В Pedalboard проверены все три новых набора в Linux VST3 при 44,1, 48 и 96 кГц.
+Плагин устанавливается в `/usr/lib/vst3`. Для удаления выполни `sudo apt remove groove-pilot`. В Pedalboard проверены все шесть новых наборов в Linux VST3 при 48 кГц.
 
 После установки обнови список плагинов в DAW и создай инструментальную дорожку с Groove Pilot.
 
@@ -106,15 +131,20 @@ cmake --build build --config Release --parallel 3
 
 Результат находится в `build/GroovePilot_artefacts/Release`. Для сборки универсального PKG на macOS выполни `bash packaging/macos.sh` из корня проекта. Для воспроизведения экспериментальных сборок см. [заметки по кросс-компиляции](cross/README.txt). Сценарии Windows и Linux в [packaging](packaging) запускаются из отдельного каталога рядом с распакованными папками Windows и Linux. Для NSIS 3 используй флаг `-NOCD`.
 
-При ручной установке положи `sound/Live.gpb` и `bank.bin` вместе. Установщики используют `/Library/Application Support/Groove Pilot`, `C:\Program Files\Groove Pilot` или `/usr/share/groove-pilot`. Копия в папке `Groove Pilot` пользовательского каталога данных JUCE имеет приоритет. Если видишь **Bank missing**, переустанови оба файла. При первом запуске загрузка занимает несколько секунд. Банк занимает около 400 МБ памяти, одной копией пользуются экземпляры одного загруженного модуля.
+При ручной установке положи `sound/Live.gpb`, `sound/Tama.gpb`, `sound/Sessions.gpb` и `bank.bin` вместе. Установщики используют `/Library/Application Support/Groove Pilot`, `C:\Program Files\Groove Pilot` или `/usr/share/groove-pilot`. Копия в папке `Groove Pilot` пользовательского каталога данных JUCE имеет приоритет. Если видишь **Bank missing**, переустанови все четыре файла. При первом запуске загрузка занимает несколько секунд. Банк занимает около 610 МБ памяти, одной копией пользуются экземпляры одного загруженного модуля.
 
 ## Проверки и лицензии
 
-[Тесты версии 3](v3tests.h) проверяют 1880 каналов в записях, чередование дублей и педалей, импорт WAV, сохранение проекта, распознавание синтетического басового риффа и пять аудиопримеров. В Live.gpb каналы сжаты в Ogg Vorbis с исходной частотой дискретизации. В FLAC сохранён выход инструмента с коротким затуханием в конце каждого отрывка. В MP3 дополнительно выровнен уровень.
+[Тесты версии 4](v4tests.h) заново читают все экспортированные грувы, сверяют 12 однотактовых файлов с воспроизведением, проверяют транспорт, velocity, прокрутку и шесть новых банков. [Проверка каталога](catalogue/audit.cpp) исключает из сравнения микросдвиги, velocity и темп. Для повторной генерации выполни `python catalogue/compose.py`. Каталог встраивается при компиляции.
+
+**Drum samples provided by DrumGizmo.org**. Для MuldjordKit от Lars Muldjord укажи эту строку в кредитах альбома. Лицензия на адаптированные записи — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Наборы AVL Drumkits от Glen MacArthur при участии Robin Gareus и пять примеров с ними распространяются по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Перед публикацией адаптаций проверь требования к указанию авторов и распространению на тех же условиях. [Подробности и образцы подписей](sound/NOTICE.txt).
+
+
+[Тесты версии 3](v3tests.h) проверяют 1880 каналов в записях, чередование дублей и педалей, импорт WAV, сохранение проекта, распознавание синтетического басового риффа и пять аудиопримеров. В Live.gpb каналы сжаты в Ogg Vorbis с исходной частотой дискретизации. В FLAC сохранён выход инструмента с коротким затуханием в конце каждого отрывка.
 
 **Кредиты для музыки** — записи DRSKit и CrocellKit от DrumGizmo.org и Crocell адаптированы по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Там, где указываешь музыкантов и других участников записи, укажи авторов использованных сэмплов. [Источники и пример подписи](sound/NOTICE.txt).
 
 
-Тест движка проверяет число MIDI-событий, наличие аудиосигнала и восстановление состояния для всех 36 грувов. [Тест транспорта](demo.h) охватывает 90, 120 и 160 BPM. [Проверки версии 2](v2tests.h) сравнивают экспорт с воспроизведением и охватывают импорт, перенос состояния, Morph и ограничения рук. Совместимость с конкретной DAW требует проверки.
+[Тест движка](test.cpp) проверяет число MIDI-событий, наличие аудиосигнала и восстановление состояния для 36 исходных грувов. [Тест транспорта](demo.h) охватывает 90, 120 и 160 BPM. [Проверки версии 2](v2tests.h) сравнивают экспорт с воспроизведением и охватывают импорт, перенос состояния, Morph и ограничения рук. Совместимость с конкретной DAW требует проверки.
 
 Код проекта и JUCE распространяются на условиях [AGPLv3](AGPL-3.0). Для VST3 SDK используется [GPLv3](SDK-LICENSE.txt). [Colombo](samples/Colombo.txt) — Marcos Guglielmetti, GPL-2.0-or-later с исключением для композиций. Pacific — Luc Tanguay и Bransin James Anderson, [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/). Эта лицензия также применяется к демо первой версии. Подробности обработки записей и сведения об авторах приведены в [инструкции](README.txt) и [уведомлениях](samples/CREDITS). Сэмплы Toontrack не входят в комплект.

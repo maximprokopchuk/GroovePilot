@@ -41,6 +41,7 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
  #include "browser.h"
 public:
 #ifdef GP_TEST
+ friend int v4suite();
  void setTestPage(int i){setPage(i);}
 #endif
  Panel(Pilot& p):AudioProcessorEditor(p),proc(p),a(p.read()),user(p.snapshot().user){
