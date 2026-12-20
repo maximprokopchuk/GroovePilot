@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(GroovePilot VERSION 2.0.0 LANGUAGES C CXX)
+project(GroovePilot VERSION 3.0.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(FetchContent)
@@ -14,10 +14,17 @@ juce_add_plugin(GroovePilot
  PLUGIN_MANUFACTURER_CODE GvPl PLUGIN_CODE GvP1
  IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE
  FORMATS ${formats} VST3_CATEGORIES Instrument Drum PRODUCT_NAME "Groove Pilot")
-juce_add_binary_data(Bank SOURCES bank.bin)
 target_sources(GroovePilot PRIVATE main.cpp editor.h pages.h rhythm.h arranger.h miditools.h)
-if(MSVC)
- target_compile_options(Bank PRIVATE /bigobj)
-endif()
+
 target_compile_definitions(GroovePilot PUBLIC GP_CMAKE=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_USE_WINDOWS_MEDIA_FORMAT=0)
-target_link_libraries(GroovePilot PRIVATE Bank juce::juce_audio_utils)
+target_link_libraries(GroovePilot PRIVATE juce::juce_audio_utils)
+# Install one shared copy per machine. For a development build, provide
+# a copy beside the executable outside signed Apple bundles.
+if(NOT APPLE)
+ foreach(fmt IN LISTS formats)
+  add_custom_command(TARGET GroovePilot_${fmt} POST_BUILD
+   COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/sound/Live.gpb" "${CMAKE_CURRENT_SOURCE_DIR}/bank.bin"
+    "$<TARGET_FILE_DIR:GroovePilot_${fmt}>")
+ endforeach()
+endif()

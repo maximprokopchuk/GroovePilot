@@ -1,17 +1,11 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "rhythm.h"
-#ifdef GP_CMAKE
-#include "BinaryData.h"
-#define gpbank BinaryData::bank_bin
-#else
-extern "C" const unsigned char gpbank[];
-#endif
 using namespace juce;
-struct Sample {const short* data; int len;};
-struct Voice {Sample sound{};double pos=0,rate=1;float gain=0;int row=0;};
+#include "sampler.h"
+#include "follow.h"
 static int rowOf(int note){
  for(int i=0;i<8;i++)if(notes[i]==note)return i;
- switch(note){case 35:return 0;case 40:case 37:return 1;case 44:return 2;case 53:return 4;case 57:return 5;case 50:case 47:return 6;case 43:case 45:return 7;}return -1;
+ switch(note){case 35:return 0;case 40:case 37:return 1;case 44:return 2;case 53:return 4;case 52:case 57:return 5;case 50:return 6;case 47:case 43:case 45:return 7;}return -1;
 }
 #include "miditools.h"
 class Pilot:public AudioProcessor {
@@ -22,12 +16,11 @@ public:
  SpinLock guard; Pattern state,p;
  std::atomic<bool> run{false},host{false};
  std::atomic<int> step{-1},preview{-1},tempo{120};
- Sample samples[48];Voice voices[64];int next=0,off[8]={};
+ int off[8]={};
+ #include "engine.h"
  double phase=0,sr=44100;bool playing=false;
  MidiBuffer output;
  Pilot():AudioProcessor(BusesProperties().withOutput("Out",AudioChannelSet::stereo(),true)){
-  auto ptr=gpbank;
-  for(auto& s:samples){s.len=(int)ByteOrder::littleEndianInt(ptr);ptr+=4;s.data=reinterpret_cast<const short*>(ptr);ptr+=4*s.len;}
   state.select(0);p=state;
  }
  Pattern read(){SpinLock::ScopedLockType lock(guard);return state;}
@@ -35,32 +28,29 @@ public:
  const String getName()const override{return "Groove Pilot";}
  bool acceptsMidi()const override{return true;}
  bool producesMidi()const override{return true;}
- double getTailLengthSeconds()const override{return 5;}
+ double getTailLengthSeconds()const override{return 13;}
  int getNumPrograms()override{return 1;}
  int getCurrentProgram()override{return 0;}
  void setCurrentProgram(int)override{}
  const String getProgramName(int)override{return "Groove Pilot";}
  void changeProgramName(int,const String&)override{}
- void getStateInformation(MemoryBlock& b)override{auto a=read();b.replaceAll(&a,sizeof a);}
+ void getStateInformation(MemoryBlock& b)override{encodeProject(snapshot(),b);}
  void setStateInformation(const void* data,int len)override{
-  Pattern a;if(decodeState(a,data,len))write(a);
+  Snapshot a;if(decodeProject(a,data,len))restore(a);
  }
  bool hasEditor()const override{return true;}
  AudioProcessorEditor* createEditor()override;
- void prepareToPlay(double rate,int block)override{sr=rate;phase=0;playing=false;output.ensureSize(4096+block);for(auto& x:voices)x={};for(int& x:off)x=0;}
+ void prepareToPlay(double rate,int block)override{sr=rate;phase=0;playing=false;output.ensureSize(4096+block);resetAudio();pedal=0;for(int& x:off)x=0;}
  void releaseResources()override{}
- void hit(int r,int vel){
-  if(r<0||p.muted)return;
-  if(r==2||r==3)for(auto& v:voices)if(v.row==3)v.gain=0;
-  static const float levels[]={.75,.65,.25,.24,.31,.36,.56,.58};
-  auto& v=voices[next++%64];next%=64;
-  v={samples[(p.kit==1?24:0)+r*3+(vel<65?0:vel<100?1:2)],0,44100/sr*(p.kit==2?(r<2?1.12:.94):1.),levels[r]*vel/(127.f*32768.f),r};
- }
  void processBlock(AudioBuffer<float>& audio,MidiBuffer& midi)override{
   ScopedNoDenormals no;
   {SpinLock::ScopedTryLockType l(guard);if(l.isLocked()&&seen!=generation){
    if(p.song!=state.song)phase=0;
-   p=state;cached=-1;seen=generation;
+   if(user!=activeKit){
+    for(auto& v:voices)if(v.custom)v={};
+    retired.swap(activeKit);activeKit=user;
+   }
+   p=state;cached=-1;seen=generation;coefficients();
   }}
   audio.clear();output.clear();
   int bars=p.bars();double duration=bars*1920.;bool synced=false;double bpm=p.bpm;
@@ -101,17 +91,23 @@ public:
   }else{currentPart=-1;currentBar=0;}
   auto gen=output.begin();
   for(int i=0;i<len;i++){
-   auto trigger=[&](auto& cur,auto end){while(cur!=end&&(*cur).samplePosition<=i){auto e=*cur;if(e.numBytes==3&&(e.data[0]&240)==144&&e.data[2])hit(p.mapped(e.data[1])>=0?p.mapped(e.data[1]):rowOf(e.data[1]),e.data[2]);++cur;}};
-   trigger(gen,output.end());trigger(it,midi.end());
-   float mix[2]={};
-   for(auto& v:voices)if(v.gain){
-    int k=int(v.pos);if(k+1>=v.sound.len){v.gain=0;continue;}
-    auto* a=v.sound.data+2*k;
-    for(int c=0;c<2;c++)mix[c]+=v.gain*(a[c]+(a[c+2]-a[c])*float(v.pos-k));
-    v.pos+=v.rate;
-   }
-   for(int c=0;c<audio.getNumChannels();c++)audio.setSample(c,i,p.muted?0.f:std::tanh(mix[c%2]*(p.kit==2?1.85f:1.15f)));
+   auto trigger=[&](auto& cur,auto end,bool external){
+    while(cur!=end&&(*cur).samplePosition<=i){
+     auto e=*cur;++cur;if(e.numBytes!=3)continue;
+     int kind=e.data[0]&240,note=e.data[1],vel=e.data[2];
+     if(kind==176&&note==4){hatCC=vel;if(vel>95)chokeHat();}
+     if(kind==176&&(note==120||note==123))for(auto& v:voices)v.fall=choke;
+     if(kind!=144||!vel)continue;
+     int r=p.mapped(note),art=-1;
+     if(r<0){r=rowOf(note);art=extraArt(note);}
+     if(external&&r==2&&note==42&&hatCC>=0&&hatCC<96){r=3;art=hatCC<40?3:10;}
+     hit(r,vel,art);
+    }
+   };
+   trigger(gen,output.end(),false);trigger(it,midi.end(),true);
+   renderFrame(audio,i);
   }
+  for(int r=0;r<8;r++){peaks[r].store(peak[r]);peak[r]*=float(std::exp(-len/(.18*sr)));}
   midi.swapWith(output);
  }
 };

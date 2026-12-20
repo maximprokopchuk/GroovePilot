@@ -6,7 +6,7 @@
 #define JUCE_WEB_BROWSER 0
 #define JUCE_USE_CURL 0
 #define JUCE_USE_FLAC 0
-#define JUCE_USE_OGGVORBIS 0
+#define JUCE_USE_OGGVORBIS 1
 #define JUCE_VST3_CAN_REPLACE_VST2 0
 #define JUCE_DISPLAY_SPLASH_SCREEN 0
 #define JUCE_STANDALONE_APPLICATION JucePlugin_Build_Standalone
@@ -30,9 +30,9 @@
 #define JucePlugin_Manufacturer "Groove Pilot"
 #define JucePlugin_ManufacturerWebsite ""
 #define JucePlugin_ManufacturerEmail ""
-#define JucePlugin_Version 2.0.0
-#define JucePlugin_VersionString "2.0.0"
-#define JucePlugin_VersionCode 0x20000
+#define JucePlugin_Version 3.0.0
+#define JucePlugin_VersionString "3.0.0"
+#define JucePlugin_VersionCode 0x30000
 #define JucePlugin_Vst3Category "Instrument|Drum"
 #define JucePlugin_VSTUniqueID JucePlugin_PluginCode
 #define JUCE_MODULE_AVAILABLE_juce_audio_utils 1

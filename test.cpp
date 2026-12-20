@@ -5,7 +5,7 @@
 #include "demo.h"
 #include "v2tests.h"
 int main(){
- ScopedJuceInitialiser_GUI gui;
+ ScopedJuceInitialiser_GUI gui; SharedResourcePointer<StudioBank> bank;CHECK_GP(bank->ready&&bank->classic);
  if(int rc=suite())return rc;
  if(int code=renderDemo())return code; Pilot p;p.prepareToPlay(48000,512);
  File dir=File::getCurrentWorkingDirectory();

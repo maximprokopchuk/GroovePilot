@@ -48,12 +48,14 @@ struct Part {
  Clip clip;
  int label=1,bars=4,level=100,fill=0;
 };
+#include "mixstate.h"
 struct Pattern:Clip {
  int count=0,song=0;
  int mapping[8]={36,38,42,46,51,49,48,41};
  int mapped(int note)const{for(int r=0;r<8;r++)if(mapping[r]==note)return r;return -1;}
  Part parts[maxParts];
- Pattern(){version=2;}
+ Mix mix;
+ Pattern(){version=3;kit=3;}
  int bars()const{
   if(!song||!count)return 4;
   int b=0;for(int i=0;i<count;i++)b+=parts[i].bars;return b;
@@ -68,7 +70,7 @@ struct Pattern:Clip {
  void recall(int index){
   int speed=bpm,sync=autoSync,mute=muted,bank=kit;
   static_cast<Clip&>(*this)=parts[index].clip;
-  bpm=speed;autoSync=sync;muted=mute;kit=bank;song=0;
+  version=3;bpm=speed;autoSync=sync;muted=mute;kit=bank;song=0;
  }
  void append(int label){
   if(count>=maxParts)return;
@@ -92,7 +94,7 @@ struct Pattern:Clip {
  }
 };
 inline bool validBeat(const BaseBeat& a){
- if(unsigned(a.autoSync)>1||unsigned(a.muted)>1||unsigned(a.seed)>100000000||unsigned(a.id)>=total||unsigned(a.kit)>2||unsigned(a.feel)>2||unsigned(a.pulse)>3||a.bpm<30||a.bpm>300)return false;
+ if(unsigned(a.autoSync)>1||unsigned(a.muted)>1||unsigned(a.seed)>100000000||unsigned(a.id)>=total||unsigned(a.kit)>5||unsigned(a.feel)>2||unsigned(a.pulse)>3||a.bpm<30||a.bpm>300)return false;
  for(auto x:a.d)if(unsigned(x)>100)return false;
  for(auto& row:a.v)for(auto x:row)if(x>127)return false;
  return true;
@@ -109,10 +111,16 @@ inline bool decodeState(Pattern& dest,const void* bytes,int len){
  Pattern a;
  if(len==sizeof(BaseBeat)){
   BaseBeat old;std::memcpy(&old,bytes,len);if(old.version!=1)return false;
-  static_cast<BaseBeat&>(a)=old;a.version=2;
+  if(unsigned(old.kit)>2)return false;
+  static_cast<BaseBeat&>(a)=old;a.version=3;a.mix.legacy();
+ }else if(len==23280){
+  static_assert(sizeof(Pattern)-sizeof(Mix)==23280);
+  std::memcpy(&a,bytes,len);
+  if(a.version!=2||unsigned(a.kit)>2)return false;
+  a.version=3;a.mix.legacy();
  }else if(len==sizeof(Pattern))std::memcpy(&a,bytes,len);
  else return false;
- if(a.version!=2||unsigned(a.count)>maxParts||unsigned(a.song)>1||(a.song&&!a.count)||!validClip(a))return false;
+ if(a.version!=3||!a.mix.valid()||unsigned(a.count)>maxParts||unsigned(a.song)>1||(a.song&&!a.count)||!validClip(a))return false;
  for(const auto& part:a.parts)if(unsigned(part.label)>=10||part.bars<1||part.bars>32||
  unsigned(part.level)>150||unsigned(part.fill)>1||!validClip(part.clip))return false;
  for(int i=0;i<8;i++)if(unsigned(a.mapping[i])>127||a.mapped(a.mapping[i])!=i)return false;

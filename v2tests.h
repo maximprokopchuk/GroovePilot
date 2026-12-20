@@ -6,7 +6,7 @@ int suite(){
  BaseBeat legacy=a;legacy.version=1;
  static_assert(sizeof(BaseBeat)==600);
  Pilot pilot;pilot.setStateInformation(&legacy,sizeof legacy);
- CHECK_GP(pilot.read().version==2&&pilot.read().count==0&&pilot.read().v[0][0]==legacy.v[0][0]);
+ CHECK_GP(pilot.read().version==3&&pilot.read().count==0&&pilot.read().v[0][0]==legacy.v[0][0]);
  Pattern wrong=a;wrong.count=17;CHECK_GP(!decodeState(a,&wrong,sizeof wrong));
  wrong=a;wrong.mapping[2]=wrong.mapping[1];CHECK_GP(!decodeState(a,&wrong,sizeof wrong));
  for(int i=0;i<total;i++)for(int j=0;j<16;j++){
@@ -75,10 +75,10 @@ int suite(){
  std::cout<<"Song OK: "<<markers<<" markers and "<<actual.size()<<" hits"<<std::endl;
  pilot.run=false;pilot.step=-1;pilot.currentPart=-1;pilot.currentBar=0;
  std::unique_ptr<Panel> panel(static_cast<Panel*>(pilot.createEditor()));
- for(int page:{2,1}){
+ for(int page:{2,3,1}){
   panel->setTestPage(page);
   auto img=panel->createComponentSnapshot(panel->getLocalBounds());
-  FileOutputStream outImg(dir.getChildFile(page==2?"Song.png":"Studio.png"));
+  FileOutputStream outImg(dir.getChildFile(page==2?"Song.png":page==3?"Mixer.png":"Studio.png"));
   outImg.setPosition(0);outImg.truncate();PNGImageFormat().writeImageToStream(img,outImg);
  }
  // Exercise actual editor hit targets, including the resized Groove view.

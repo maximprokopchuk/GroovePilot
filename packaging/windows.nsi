@@ -1,8 +1,8 @@
 Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Groove Pilot 2.0 Beta"
-OutFile "GroovePilot-2.0-beta-win64.exe"
+Name "Groove Pilot 3.0 Beta"
+OutFile "GroovePilot-3.0-beta-win64.exe"
 InstallDir "$PROGRAMFILES64\Groove Pilot"
 RequestExecutionLevel admin
 SetCompressor /SOLID zlib
@@ -20,18 +20,20 @@ Function .onInit
     Abort
   ${EndIf}
 FunctionEnd
-Section "Groove Pilot — документация" Core
+Section "Groove Pilot — банки и документация" Core
   SectionIn RO
   SetShellVarContext all
   SetRegView 64
   SetOutPath "$INSTDIR"
+  File "..\Windows\Live.gpb"
+  File "..\Windows\bank.bin"
   File "..\Windows\*.txt"
   File "..\Windows\*.md"
   File "..\Windows\CREDITS"
   File "..\Windows\*GPL-*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "${KEY}" "DisplayName" "Groove Pilot"
-  WriteRegStr HKLM "${KEY}" "DisplayVersion" "2.0.0-beta"
+  WriteRegStr HKLM "${KEY}" "DisplayVersion" "3.0.0-beta"
   WriteRegStr HKLM "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   CreateDirectory "$SMPROGRAMS\Groove Pilot"
   CreateShortcut "$SMPROGRAMS\Groove Pilot\Readme.lnk" "$INSTDIR\README.txt"
@@ -65,6 +67,9 @@ Section "Uninstall"
   ${If} $1 == 1
   Delete "$INSTDIR\Groove Pilot.exe"
   ${EndIf}
+  Delete "$INSTDIR\Live.gpb"
+  Delete "$INSTDIR\bank.bin"
+  Delete "$INSTDIR\NOTICE.txt"
   Delete "$INSTDIR\README.txt"
   Delete "$INSTDIR\Colombo.txt"
   Delete "$INSTDIR\SDK-LICENSE.txt"

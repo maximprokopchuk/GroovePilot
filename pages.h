@@ -1,10 +1,11 @@
-// Included in Panel so that the three views share editing and undo state.
+// Included in Panel so that the views share editing and undo state.
  int page=0,selected=0,adjust=-1;
  String status;
  void nav(Graphics& g){
-  const char* tabs[]={"Groove","Studio","Song"};
-  for(int j=0;j<3;j++)button(g,tabs[j],16+j*112,65,106,mint,page==j);
-  text(g,a.song?String(a.bars())+(a.bars()==1?" bar":" bars")+"   /   "+String(a.count)+(a.count==1?" part":" parts"):String(library[a.id].name)+"   /   4 bars",358,65,218,32,faint,15,true,Justification::centredLeft);
+  const char* tabs[]={"Groove","Studio","Song","Mixer"};
+  for(int j=0;j<4;j++)button(g,tabs[j],16+j*112,65,106,mint,page==j);
+  bool ok=proc.bank->ready&&proc.bank->classic;
+  text(g,!ok?String("Bank missing"):a.song?String(a.bars())+" bars":"4 bars",465,65,120,32,ok?faint:gold,15,true);
   button(g,"Open",590,65,80,white);button(g,"Save",676,65,80,white);
   button(g,a.human?"Player on":"Player off",767,65,127,gold,a.human);
   button(g,a.song?"Drag / Save song":"Drag / Save MIDI",906,65,198,mint,true);
@@ -27,12 +28,12 @@
   button(g,a.target<0?"Choose groove B":String("B   /   ")+library[a.target].name,254,165,276,lilac);
   meter(g,40,227,409,a.morph,100);
   left(g,"Mix A and B. Locked rows stay on A.",34,266,494);
-  title(g,"MIDI Follow",588,128,250);
-  button(g,"Load riff",586,165,154,mint,true);
-  button(g,"Import drums",752,165,171,white);
-  button(g,"Clear riff",934,165,150,white);
+  title(g,"Audio & MIDI Follow",588,128,250);
+  button(g,"Load WAV",586,165,117,mint,true);button(g,"MIDI riff",709,165,112,mint);
+  button(g,"Import drums",827,165,136,white);
+  button(g,"Clear riff",969,165,115,white);
   meter(g,592,227,410,a.followAmount,100);
-  left(g,a.sourceBars?String(a.sourceBars)+" bar riff   /   100% replaces the kick rhythm":"Load a bass or guitar MIDI file to drive the kick.",588,266,500);
+  left(g,a.sourceBars?String(a.sourceBars)+" bar riff   /   100% replaces the kick rhythm":"Match BPM first. Load a guitar or bass WAV from beat one.",588,266,500);
   rect(g,16,326,1088,417,bg,12);
   title(g,"Rhythm & MIDI map",34,338,320);
   left(g,"Cycle repeats the first N steps. Pulses divide one bar evenly.",385,341,680);
@@ -103,7 +104,7 @@
   button(g,"Remove section",642,684,203,Colour(0xffff9393));
   left(g,"Undo restores the last edit.",858,689,229);
  }
- void setPage(int value){page=value;a.song=page==2&&a.count;commit();}
+ void setPage(int value){page=value;if(page!=3)a.song=page==2&&a.count;commit();}
  void setAmount(int x){
   if(adjust==0&&a.target>=0)a.morph=jlimit(0,100,(x-40)*100/409);
   if(adjust==1&&a.sourceBars)a.followAmount=jlimit(0,100,(x-592)*100/410);
@@ -118,18 +119,19 @@
     if(!self)return;
     auto f=fc.getResult();if(f==File())return;
     if(mode==3){
-     if(!f.withFileExtension("gpilot").replaceWithData(&self->a,sizeof(Pattern)))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Groove Pilot","Could not save project");
+     MemoryBlock data;encodeProject({self->a,self->user},data);
+     if(!f.withFileExtension("gpilot").replaceWithData(data.getData(),data.getSize()))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Groove Pilot","Could not save project");
      return;
     }
-    Pattern b=self->a;MemoryBlock mem;
-    bool ok=mode==2?(f.getSize()<=sizeof(Pattern)&&f.loadFileAsData(mem)&&decodeState(b,mem.getData(),int(mem.getSize()))):loadMidi(b,f,mode==1);
+    Snapshot snapshot{self->a,self->user};auto& b=snapshot.beat;MemoryBlock mem;
+    bool ok=mode==2?(f.getSize()<=maxProject&&f.loadFileAsData(mem)&&decodeProject(snapshot,mem.getData(),int(mem.getSize()))):loadMidi(b,f,mode==1);
     if(!ok){AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Groove Pilot",mode==2?"Invalid project":"Use a PPQ MIDI file with notes in the first four bars.");return;}
-    self->remember();self->a=b;self->selected=0;self->filter=0;self->refresh();
+    self->remember();self->a=b;self->user=snapshot.user;self->selected=0;self->filter=0;self->refresh();
     self->status="Loaded   /   "+f.getFileName();self->setPage(mode==2?(b.song?2:0):mode==1?0:1);
    });
  }
  void navClick(int x){
-  if(x>=16&&x<352)setPage((x-16)/112);
+  if(x>=16&&x<464)setPage((x-16)/112);
   else if(x>=590&&x<756)chooseFile(x<676?2:3);
   else if(x>=767&&x<894){
    remember();a.human=!a.human;
@@ -145,8 +147,9 @@
      if(!self||!id)return;self->remember();auto& clip=self->a;clip.target=id-1;clip.other.select(id-1);
      if(!clip.morph)clip.morph=50;self->commit();
     });
-   }else if(x>=586&&x<923)chooseFile(x>=752?1:0);
-   else if(x>=934){remember();a.sourceBars=a.followAmount=0;status.clear();commit();}
+   }else if(x>=586&&x<703)chooseWave(-1);
+   else if(x>=709&&x<963)chooseFile(x>=827?1:0);
+   else if(x>=969){remember();a.sourceBars=a.followAmount=0;status.clear();commit();}
   }else if(y>=211&&y<251){remember();adjust=x<558?0:1;setAmount(x);}
   else if(y>=411&&y<699&&x>=195&&x<701){
    int r=(y-411)/36,j=(x-195)/180,k=(x-195)%180;
