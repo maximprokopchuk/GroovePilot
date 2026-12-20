@@ -50,6 +50,13 @@ struct Part {
 };
 #include "mixstate.h"
 #include "performance.h"
+struct Capture {
+ int packs=0,bleed=0,wires=0,opening=0,pedal=0,natural=1,stemsOnly=0;
+ bool valid()const{
+  return unsigned(packs)<=3&&unsigned(bleed)<=100&&unsigned(wires)<=100&&
+         unsigned(opening)<=100&&unsigned(pedal)<=1&&unsigned(natural)<=1&&unsigned(stemsOnly)<=1;
+ }
+};
 struct Pattern:Clip {
  int count=0,song=0;
  int mapping[8]={36,38,42,46,51,49,48,41};
@@ -57,7 +64,12 @@ struct Pattern:Clip {
  Part parts[maxParts];
  Mix mix;
  Performance player;
- Pattern(){version=5;kit=3;}
+ Capture capture;
+ void select(int i){
+  Clip::select(i);
+  if(i>=composed){player.enabled=0;capture.natural=1;human=0;}
+ }
+ Pattern(){version=6;kit=3;}
  int bars()const{
   if(!song||!count)return 4;
   int b=0;for(int i=0;i<count;i++)b+=parts[i].bars;return b;
@@ -72,7 +84,7 @@ struct Pattern:Clip {
  void recall(int index){
   int speed=bpm,sync=autoSync,mute=muted,bank=kit;
   static_cast<Clip&>(*this)=parts[index].clip;
-  version=5;bpm=speed;autoSync=sync;muted=mute;kit=bank;song=0;
+  version=6;bpm=speed;autoSync=sync;muted=mute;kit=bank;song=0;
  }
  void append(int label){
   if(count>=maxParts)return;
@@ -110,7 +122,8 @@ inline bool validClip(const Clip& c){
  return true;
 }
 constexpr int oldPatternSize=23560;
-static_assert(sizeof(Pattern)==oldPatternSize+sizeof(Performance));
+constexpr int v5Size=23612;
+static_assert(v5Size==oldPatternSize+sizeof(Performance)&&sizeof(Pattern)==v5Size+sizeof(Capture));
 inline bool decodeState(Pattern& dest,const void* bytes,int len){
  if(!bytes||len<4)return false;
  int version;std::memcpy(&version,bytes,4);
@@ -122,10 +135,11 @@ inline bool decodeState(Pattern& dest,const void* bytes,int len){
  }else if((version==3||version==4)&&len==oldPatternSize){
   std::memcpy(&a,bytes,len);
   if(version==3&&(a.kit>5||a.id>=originals))return false;
- }else if(version==5&&len==sizeof(Pattern))std::memcpy(&a,bytes,len);
+ }else if(version==5&&len==v5Size)std::memcpy(&a,bytes,len);
+ else if(version==6&&len==sizeof(Pattern))std::memcpy(&a,bytes,len);
  else return false;
- a.version=5;
- if(!a.player.valid()||!a.mix.valid()||unsigned(a.count)>maxParts||unsigned(a.song)>1||(a.song&&!a.count)||!validClip(a))return false;
+ a.version=6;
+ if(!a.capture.valid()||!a.player.valid()||!a.mix.valid()||unsigned(a.count)>maxParts||unsigned(a.song)>1||(a.song&&!a.count)||!validClip(a))return false;
  for(const auto& part:a.parts)if(unsigned(part.label)>=10||part.bars<1||part.bars>32||
  unsigned(part.level)>150||unsigned(part.fill)>1||!validClip(part.clip))return false;
  for(int i=0;i<8;i++)if(unsigned(a.mapping[i])>127||a.mapped(a.mapping[i])!=i)return false;
@@ -133,13 +147,14 @@ inline bool decodeState(Pattern& dest,const void* bytes,int len){
 }
 struct Strike {int tick,row,velocity,note,offset=0;bool ghost=false;};
 struct BarPlan {
- std::array<Strike,144> hits;
+ std::array<Strike,288> hits;
  int size=0,section=-1,local=0,steps=16,bank=0;
  void build(const Pattern& a,int bar,double bpm){
   local=bar;section=a.locate(local);
   const Part* part=section<0?nullptr:&a.parts[section];
   const Clip& c=part?part->clip:static_cast<const Clip&>(a);
   steps=c.n();bank=c.kit;size=0;
+  bool real=a.capture.natural&&c.id>=composed&&c.pulse==library[c.id].pulse&&c.feel==library[c.id].feel;
   bool fill=part&&part->fill&&local==part->bars-1;
   for(int r=0;r<8;r++){
    int div=c.pulses[r]?c.pulses[r]:steps;
@@ -153,12 +168,39 @@ struct BarPlan {
      else if(r!=0)vel=0;
     }
     if(part)vel=std::min(127,vel*part->level/100);
-    if(vel)hits[size++]={t,r,vel,a.mapping[r]};
+    if(!vel)continue;
+    int start=size;
+    if(real&&!c.pulses[r]&&!c.cycle[r]&&!(fill&&k*4>=div*3)){
+     // Several quiet strokes can belong to a single grid cell. Preserve
+     // their individual timing and relative velocities when editing it.
+     int step=s%(4*steps),peak=0;
+     for(auto e=firstPlayed(c.id);e!=lastPlayed(c.id);e++)if(e->row==r&&e->step==step)
+      peak=std::max(peak,int(e->velocity));
+     if(peak)for(auto e=firstPlayed(c.id);e!=lastPlayed(c.id);e++)if(e->row==r&&e->step==step){
+      int shift=c.tick(step)-step*(1920/steps);
+      int pos=std::clamp(e->tick%1920+shift,0,1919);
+      int note=a.mapping[r];
+      if(note==notes[r]&&a.mapped(e->note)<0&&!a.mix.channel[r].articulation)note=e->note;
+      hits[size++]={pos,r,std::clamp((vel*e->velocity+peak/2)/peak,1,127),note};
+     }
+    }
+    if(start==size)hits[size++]={t,r,vel,a.mapping[r]};
    }
   }
   sortHits();
   if(c.human)limitLimbs(bpm);
   if(a.player.enabled)perform(a,c,bar,bpm);
+  if(real){
+   int next[8];std::fill_n(next,8,1945);
+   for(int i=size-1;i>=0;i--){
+    auto& h=hits[i];h.tick=std::min(h.tick,next[h.row]-26);next[h.row]=h.tick;
+   }
+   int prev[8];std::fill_n(prev,8,-26);
+   for(int i=0;i<size;i++){
+    auto& h=hits[i];h.tick=std::max(h.tick,prev[h.row]+26);prev[h.row]=h.tick;
+   }
+   sortHits();
+  }
  }
  void sortHits(){
   std::sort(hits.begin(),hits.begin()+size,[](auto x,auto y){
@@ -210,7 +252,7 @@ struct BarPlan {
    // first kick and limit displacement at very fast host tempos.
    double jitter=.45*noise(take+beat)+.55*noise(key);
    int shift=std::clamp(int(std::round(ticks*(pocket+v[P::time]*jitter*(r==0?.45:1.)))),-30,30);
-   int lower=std::max(0,prev[r]+26);
+   int lower=std::clamp(prev[r]+26,0,1896);
    h.tick=std::clamp(t+(r==0&&t==0?0:shift),lower,1896);
    h.offset=h.tick-t;
    double gap=(h.tick-prev[r])/ticks;

@@ -6,10 +6,10 @@ int suite(){
  BaseBeat legacy=a;legacy.version=1;legacy.kit=0;
  static_assert(sizeof(BaseBeat)==600);
  Pilot pilot;pilot.setStateInformation(&legacy,sizeof legacy);
- CHECK_GP(pilot.read().version==5&&pilot.read().kit==0&&pilot.read().count==0&&pilot.read().v[0][0]==legacy.v[0][0]);
+ CHECK_GP(pilot.read().version==6&&pilot.read().kit==0&&pilot.read().count==0&&pilot.read().v[0][0]==legacy.v[0][0]);
  Pattern wrong=a;wrong.count=17;CHECK_GP(!decodeState(a,&wrong,sizeof wrong));
  wrong=a;wrong.mapping[2]=wrong.mapping[1];CHECK_GP(!decodeState(a,&wrong,sizeof wrong));
- for(int i=0;i<total;i++)for(int j=0;j<16;j++){
+ for(int i=0;i<composed;i++)for(int j=0;j<16;j++){
   a.select(i);a.preset(j);CHECK_GP(validClip(a));
  }
  a=Pattern{};a.select(0);a.target=8;a.other.select(8);

@@ -6,7 +6,7 @@
 int main(){
  std::set<std::string> beats,kicks,phrases;
  int genre[3]{};
- for(int i=originals;i<total;i++){
+ for(int i=originals;i<composed;i++){
   const auto& g=library[i];Pattern a;a.select(i);a.bpm=g.tempo;
   std::string grid(8*192,0),core(192,0),kick(96,0);
   for(int s=0;s<4*a.n();s++){

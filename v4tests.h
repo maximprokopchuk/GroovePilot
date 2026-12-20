@@ -61,7 +61,7 @@ int v4suite(){
  click(156,528);CHECK_GP(panel->bar==2&&!panel->follow);
  auto btn=event(885,79);panel->mouseDown(btn);CHECK_GP(panel->dragged&&panel->dragBar==2);panel->dragged=false;
  auto otherBtn=event(1012,79);panel->mouseDown(otherBtn);CHECK_GP(panel->dragged&&panel->dragBar==-1);panel->dragged=false;
- click(504,82);CHECK_GP(panel->page==4&&panel->matches.size()==3636);
+ click(504,82);CHECK_GP(panel->page==4&&panel->matches.size()==total);
  click(134,274);CHECK_GP(panel->matches.size()==1200);
  panel->query.setText("Power",false);panel->filterLibrary();CHECK_GP(panel->matches.size()==100);
  panel->moveScroll(true,.4);CHECK_GP(panel->firstMatch==.4);
@@ -76,7 +76,7 @@ int v4suite(){
  std::cout<<"Pause, resume, stop, numeric velocity, drag, scroll, filter, audition and bar selection OK"<<std::endl;
  auto libraryDir=dir.getChildFile("Library");
  std::set<std::string> seen;
- for(int i=originals;i<total;i++){
+ for(int i=originals;i<composed;i++){
   const auto& g=library[i];Pattern b;b.select(i);b.bpm=g.tempo;
   auto path=libraryDir.getChildFile(String(g.style)+"/"+g.family+"/"+g.name+" - "+g.form+".mid");
   if(i%100==originals)CHECK_GP(path.getParentDirectory().createDirectory().wasOk());

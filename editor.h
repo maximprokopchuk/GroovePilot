@@ -38,15 +38,18 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
  #include "pages.h"
  #include "mixer.h"
  #include "drummer.h"
+ #include "microphones.h"
  #include "controls.h"
  #include "browser.h"
 public:
 #ifdef GP_TEST
  friend int v4suite();
  friend int v5suite();
+ friend int v6suite();
  void setTestPage(int i){setPage(i);}
 #endif
  Panel(Pilot& p):AudioProcessorEditor(p),proc(p),a(p.read()),user(p.snapshot().user){
+  for(int j=composed;j<total;j++)playedStyles.addIfNotAlreadyThere(library[j].style);
   for(const auto& g:library)genres.addIfNotAlreadyThere(g.style);refresh();top=std::min(a.id,total-6);
   page=a.song?2:0;initFields();syncFields();setSize(1120,808);setResizable(true,true);setResizeLimits(784,566,1792,1293);
   if(auto* c=getConstrainer())c->setFixedAspectRatio(1120./808);
@@ -61,8 +64,9 @@ public:
   button(g,a.autoSync?"Sync":"Free",764,16,60,mint,a.autoSync);button(g,"Undo",832,16,78,history.empty()?faint:white);
   button(g,proc.host?"DAW sync":proc.run?"Pause":proc.paused?"Resume":"Play",922,16,121,mint,true);
   button(g,"Stop",1049,16,53,white);
-  text(g,"5",210,11,18,32,gold,17,true);
+  text(g,"6",210,11,18,32,gold,17,true);
   nav(g);
+  if(page==6){microphones(g);return;}
   if(page==5){drummer(g);return;}
   if(page==4){browse(g);return;}
   if(page==3){mixer(g);return;}
@@ -159,6 +163,7 @@ public:
    if(e.getDistanceFromDragStart()>3){velocityDelete=false;setVelocity(velStart-e.getDistanceFromDragStartY()/(e.mods.isShiftDown()?4:1));}
    return;
   }
+  if(micKnob>=0){changeMic(e.x*1120/getWidth());return;}
   if(playerKnob>=0){changePlayer(e.x*1120/getWidth());return;}
   if(mixIndex>=0){changeMix(e.x*1120/getWidth());return;}
   if(adjust>=0){setAmount(e.x*1120/getWidth());return;}
@@ -170,7 +175,7 @@ public:
   }
  }
  void mouseUp(const MouseEvent&)override{
-  scrollGrab=false;playerKnob=-1;releaseNote();mixIndex=-1;adjust=-1;slider=-1;if(!dragged)return;dragged=false;
+  scrollGrab=false;playerKnob=-1;micKnob=-1;releaseNote();mixIndex=-1;adjust=-1;slider=-1;if(!dragged)return;dragged=false;
   auto b=a;if(proc.host)b.bpm=proc.tempo;
   chooser=std::make_unique<FileChooser>("Save MIDI",File::getSpecialLocation(File::userDocumentsDirectory).getChildFile(midiName()+".mid"),"*.mid");
   chooser->launchAsync(FileBrowserComponent::saveMode|FileBrowserComponent::canSelectFiles|FileBrowserComponent::warnAboutOverwriting,[b,range=dragBar](const FileChooser& fc){
@@ -182,6 +187,7 @@ public:
   if(isShowing())grabKeyboardFocus();
   if(y>=60&&y<108){navClick(x);return;}
   if(y>=108){
+   if(page==6){micClick(x,y,right);return;}
    if(page==5){playerClick(x,y,right);return;}
    if(page==4){browserClick(x,y);return;}
    if(page==3){mixClick(x,y,right);return;}
@@ -193,7 +199,7 @@ public:
    if(x>=1049&&!proc.host){proc.run=false;proc.paused=false;}
    else if(x>=922&&!proc.host)playPause();
    else if(x>=764&&x<824){a.autoSync=!a.autoSync;proc.run=false;proc.paused=false;}
-   else if(x>=832&&x<910&&!history.empty()){velRow=-1;a=history.back().beat;user=history.back().user;if(page!=5&&page!=3)page=a.song?2:page==2&&a.count?0:page;selected=std::min(selected,std::max(0,a.count-1));history.pop_back();filter=0;refresh();top=std::min(total-6,a.id);}
+   else if(x>=832&&x<910&&!history.empty()){velRow=-1;a=history.back().beat;user=history.back().user;if(page!=5&&page!=3&&page!=6)page=a.song?2:page==2&&a.count?0:page;selected=std::min(selected,std::max(0,a.count-1));history.pop_back();filter=0;refresh();top=std::min(total-6,a.id);}
    else if(x>=280&&x<449){
     PopupMenu menu;
     for(int k:{6,7,8,9,10,11,3,4,5,0,1,2}){

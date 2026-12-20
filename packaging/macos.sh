@@ -21,8 +21,8 @@ stage AU component Library/Audio/Plug-Ins/Components
 docs="$root/Library/Application Support/Groove Pilot"
 mkdir -p "$docs"
 cp sound/{Live.gpb,Tama.gpb,Sessions.gpb,NOTICE.txt} bank.bin AGPL-3.0 GPL-3 JUCE-LICENSE.md SDK-LICENSE.txt README.txt samples/{CREDITS,Colombo.txt,GPL-2} "$docs/"
-pkg=GroovePilot-5.0-beta-universal.pkg
-pkgbuild --root "$root" --identifier music.groovepilot.installer --version 5.0.0 --install-location / --ownership recommended "$pkg"
+pkg=GroovePilot-6.0-beta-universal.pkg
+pkgbuild --root "$root" --identifier music.groovepilot.installer --version 6.0.0 --install-location / --ownership recommended "$pkg"
 pkgutil --payload-files "$pkg" | tee "$build/manifest.txt"
 for ext in app component vst3; do
   grep -F "Groove Pilot.$ext/Contents/MacOS/Groove Pilot" "$build/manifest.txt"

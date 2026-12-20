@@ -15,9 +15,21 @@ inline constexpr Groove library[]={
 {"Blues","Porch Shuffle",0x0145,3,1,2},{"Blues","Slow Train",0x0041,3,0,0},{"Blues","Midnight Walk",0x0249,3,1,2},{"Blues","Texas Turn",0x0861,3,1,0},{"Blues","Back Alley",0x0545,1,1,2},{"Blues","Dusty Road",0x0945,3,1,1},
 {"Funk","Pocket Change",0x2489,2,1,0},{"Funk","Side Street",0x4981,2,1,1},{"Pop","Neon Pulse",0x1111,1,1,0},{"Pop","Glass Heart",0x0141,2,0,0},{"Punk","Fast Lane",0x1515,1,2,1},{"Punk","D-Beat",0x4949,1,2,0},{"Jazz","Late Set",0x0201,3,1,2},{"Jazz","After Hours",0x0049,3,1,2},{"Electronic","Four Floor",0x1111,2,1,1},{"Electronic","Broken Circuit",0x4285,2,0,0},{"Soul","Warm Tape",0x0549,1,1,0},{"Country","Two Step",0x0501,1,2,0},{"Indie","Low Tide",0x4109,1,1,3},{"Hip Hop","Loose Ends",0x0481,2,0,0},
 #include "catalogue/phrases.inc"
+#include "catalogue/players.inc"
 };
 constexpr int total=sizeof library/sizeof *library;
-static_assert(total==3636);
+constexpr int composed=3636;
+struct PlayedHit {uint16_t tick;uint8_t step,row,note,velocity;};
+struct PlayedRange {int offset,count;};
+inline constexpr PlayedHit playedHits[]={
+#include "catalogue/played.inc"
+};
+inline constexpr PlayedRange performances[]={
+#include "catalogue/ranges.inc"
+};
+static_assert(total-composed==sizeof(performances)/sizeof(PlayedRange));
+inline const PlayedHit* firstPlayed(int id){return playedHits+performances[id-composed].offset;}
+inline const PlayedHit* lastPlayed(int id){return firstPlayed(id)+performances[id-composed].count;}
 constexpr const char* names[]={"Kick","Snare","Hi-hat","Open hat","Ride","Crash","High tom","Floor tom"};
 constexpr int notes[]={36,38,42,46,51,49,48,41};
 inline unsigned hash32(unsigned x){x^=x>>16;x*=0x7feb352d;x^=x>>15;x*=0x846ca68b;return x^(x>>16);}
@@ -34,6 +46,23 @@ struct BaseBeat {
  void generate(int only=-1){
   const auto& g=library[id]; int N=n(),q=N/4;
   if(id>=originals){
+   if(id>=composed&&pulse==g.pulse&&feel==g.feel){
+    unsigned char grid[8][64]={};
+    for(auto e=firstPlayed(id);e!=lastPlayed(id);e++)
+     grid[e->row][e->step]=std::max(grid[e->row][e->step],e->velocity);
+    for(int r=0;r<8;r++)if(!(locks>>r&1)&&(only<0||only==r)){
+     std::fill_n(v[r],64,0);
+     for(int s=0;s<4*N;s++){
+      int strike=grid[r][s];
+      unsigned h=hash32(seed*127u+r*31u+s*131u+id*173u);
+      if(d[r]<50&&int(h%100)>=2*d[r])strike=0;
+      if(!strike&&d[r]>50&&int(h%100)<d[r]-50)strike=80;
+      if(r>=6&&d[8]>0&&s>=4*N-d[8]*N/100&&((s%N)/2)%2==r-6)strike=99;
+      if(strike)v[r][s]=std::clamp(strike+(d[11]-70)/2+(int(h/100%25)-12)*d[9]/35,1,127);
+     }
+    }
+    return;
+   }
    // Recall the exact phrase at neutral density. A pulse change re-grids
    // all four bars. Feel edits move backbeats while retaining ghost notes.
    const int old=g.pulse==3?12:16;
@@ -100,7 +129,7 @@ struct BaseBeat {
   id=i;const auto& g=library[i];pulse=g.pulse;feel=g.feel;locks=0;seed=1;
   if(i>=originals){
    for(int r=0;r<8;r++)d[r]=g.row[r]?50:0;
-   d[8]=0;d[9]=i<1236?22:i<2436?12:34;d[10]=0;d[11]=70;
+   d[8]=0;d[9]=i>=composed?0:i<1236?22:i<2436?12:34;d[10]=0;d[11]=70;
    generate();return;
   }
   int a[]={50,50,g.lead>=2?0:50,g.lead==1?50:0,g.lead==2?50:0,15,g.lead==3?50:0,g.lead==3?50:0};

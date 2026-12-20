@@ -52,16 +52,16 @@ int v5suite(){
  auto wave=std::make_shared<Take>();wave->rate=48000;wave->pcm.resize(1024,33);
  UserKit user;user[5]=wave;
  encodeProject({a,user},bytes);
- bytes.removeSection(oldPatternSize,sizeof(Performance));
+ bytes.removeSection(oldPatternSize,sizeof(Performance)+sizeof(Capture));
  CHECK_GP(decodeProject(copy,bytes.getData(),int(bytes.getSize()))&&!copy.beat.player.enabled);
- CHECK_GP(copy.user[5]->pcm==wave->pcm&&copy.beat.version==5);
+ CHECK_GP(copy.user[5]->pcm==wave->pcm&&copy.beat.version==6);
  CHECK_GP(!decodeProject(copy,bytes.getData(),int(bytes.getSize())-1));
  a=Pattern{};a.version=3;
  CHECK_GP(decodeProject(copy,&a,oldPatternSize)&&!copy.beat.player.enabled);
- a.version=5;a.player.amount[3]=-1;CHECK_GP(!decodeProject(copy,&a,sizeof a));
- std::cout<<"Project migration, embedded WAV, bad range and truncated data OK. v5 bytes "<<sizeof(a)<<std::endl;
+ a.version=6;a.player.amount[3]=-1;CHECK_GP(!decodeProject(copy,&a,sizeof a));
+ std::cout<<"Project migration, embedded WAV, bad range and truncated data OK. v6 bytes "<<sizeof(a)<<std::endl;
  int totalGhost=0,totalAlt=0;
- for(int i=0;i<total;i++){
+ for(int i=0;i<composed;i++){
   a.select(i);a.player.set(i%4);a.player.amount[4]=100;
   for(int bar=0;bar<4;bar++){
    a.bpm=bar==0?30:bar==3?300:library[i].tempo;

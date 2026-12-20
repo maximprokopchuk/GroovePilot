@@ -9,6 +9,10 @@ static int rowOf(int note){
 }
 #include "miditools.h"
 #include "ambience.h"
+inline constexpr const char* busNames[]={"Kick","Snare","Hi-hat","Open hat","Ride","Crash","High tom","Floor tom","Overheads","Room","Bleed","Snare wires","Ambience"};
+inline constexpr int16_t spill[8][22050]={
+#include "sound/spill.inc"
+};
 class Pilot:public AudioProcessor {
 public:
  std::atomic<int> currentPart{-1},currentBar{0};
@@ -21,8 +25,19 @@ public:
  #include "engine.h"
  double phase=0,sr=44100;bool playing=false;
  MidiBuffer output;
- Pilot():AudioProcessor(BusesProperties().withOutput("Out",AudioChannelSet::stereo(),true)){
-  state.select(originals);state.player.set(0);p=state;
+ static BusesProperties routing(){
+  BusesProperties b;b.addBus(false,"Out",AudioChannelSet::stereo(),true);
+  for(auto name:busNames)b.addBus(false,name,AudioChannelSet::stereo(),false);
+  return b;
+ }
+ bool isBusesLayoutSupported(const BusesLayout& layout)const override{
+  if(!layout.inputBuses.isEmpty()||layout.outputBuses.size()!=14||
+     layout.outputBuses[0]!=AudioChannelSet::stereo())return false;
+  for(const auto& set:layout.outputBuses)if(!set.isDisabled()&&set!=AudioChannelSet::stereo())return false;
+  return true;
+ }
+ Pilot():AudioProcessor(routing()){
+  state.select(originals);state.player.set(0);state.capture={0,15,19,0,1,1,0};p=state;
  }
  Pattern read(){SpinLock::ScopedLockType lock(guard);return state;}
  void write(const Pattern& a){SpinLock::ScopedLockType lock(guard);state=a;++generation;}
@@ -53,7 +68,7 @@ public:
    }
    p=state;cached=-1;seen=generation;coefficients();
   }}
-  audio.clear();output.clear();
+  audio.clear();output.clear();connectOutputs(audio);
   int bars=p.bars();double duration=bars*1920.;bool synced=false;double bpm=p.bpm;
   if(p.autoSync)if(auto* h=getPlayHead())if(auto pos=h->getPosition())if(pos->getIsPlaying()){
    synced=true;bpm=jlimit(1.,999.,pos->getBpm().orFallback(bpm));
@@ -84,7 +99,7 @@ public:
      if(t< -1e-6||t>=len*delta-1e-6)continue;
      int i=std::max(0,int(t/delta+1e-6)),r=h.row;
      output.addEvent(MidiMessage::noteOn(10,h.note,(uint8)h.velocity),i);
-     int end=i+std::max(1,int(24/delta));
+     int end=i+std::max(1,int(std::min(24,1920-h.tick)/delta));
      if(end<len)output.addEvent(MidiMessage::noteOff(10,h.note),end);
      else{off[r]=end-len+1;offPitch[r]=h.note;}
     }
@@ -98,7 +113,7 @@ public:
      auto e=*cur;++cur;if(e.numBytes!=3)continue;
      int kind=e.data[0]&240,note=e.data[1],vel=e.data[2];
      if(kind==176&&note==4){
-      if(p.player.enabled&&vel>hatCC&&vel>=40){
+      if((p.capture.pedal||p.player.enabled)&&vel>hatCC&&vel>=40){
        // Progressive closure. A hard closure stops the wash sooner.
        chokeHat(float(std::exp(-1/(sr*(.005+.082*(127-vel)/87.)))));
       }else if(vel>95)chokeHat();
@@ -112,7 +127,7 @@ public:
      if(kind!=144||!vel)continue;
      int r=p.mapped(note),art=-1;
      if(r<0){r=rowOf(note);art=extraArt(note);}
-     if(external&&r==2&&note==42&&hatCC>=0&&hatCC<96){r=3;art=hatCC<40?3:10;}
+     if(!p.capture.pedal&&external&&r==2&&note==42&&hatCC>=0&&hatCC<96){r=3;art=hatCC<40?3:10;}
      hit(r,vel,art);
     }
    };

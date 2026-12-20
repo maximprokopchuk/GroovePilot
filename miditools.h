@@ -41,7 +41,7 @@ static bool exportMidi(const Pattern& a,File f,int selectedBar=-1){
   if(plan.section>=0&&!plan.local)add(MidiMessage::textMetaEvent(6,labels[a.parts[plan.section].label]),1920*bar);
   for(int j=0;j<plan.size;j++){
    auto h=plan.hits[j];int t=1920*bar+h.tick,n=h.note;
-   add(MidiMessage::noteOn(10,n,(uint8)h.velocity),t);add(MidiMessage::noteOff(10,n),t+24);
+   add(MidiMessage::noteOn(10,n,(uint8)h.velocity),t);add(MidiMessage::noteOff(10,n),t+std::min(24,1920-h.tick));
   }
  }
  add(MidiMessage::endOfTrack(),length*1920);

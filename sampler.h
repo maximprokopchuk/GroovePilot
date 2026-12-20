@@ -28,7 +28,7 @@ static bool decodeProject(Snapshot& out,const void* bytes,int len){
  if(!bytes||len<4||len>maxProject)return false;
  Snapshot s;
  int version;std::memcpy(&version,bytes,4);
- int base=version==1?sizeof(BaseBeat):version==2?23280:version==3||version==4?oldPatternSize:sizeof(Pattern);
+ int base=version==1?sizeof(BaseBeat):version==2?23280:version==3||version==4?oldPatternSize:version==5?v5Size:sizeof(Pattern);
  if(len<base)return false;
  if(!decodeState(s.beat,bytes,base))return false;
  auto* cur=static_cast<const char*>(bytes)+base;len-=base;
@@ -62,7 +62,9 @@ static std::shared_ptr<const Take> importTake(File file){
  return t;
 }
 
+#include "deep.h"
 struct StudioBank {
+ DeepBank deep[2];
  std::vector<Take> hits[9][16];
  MemoryBlock old;Sample legacy[48];
  bool ready=false,classic=false,tama=false,sessions=false;
@@ -94,6 +96,7 @@ struct StudioBank {
   ready=decode(dir.getChildFile("Live.gpb"),0x334c5047,376,0,3);
   tama=decode(dir.getChildFile("Tama.gpb"),0x34545047,104,3,4);
   sessions=decode(dir.getChildFile("Sessions.gpb"),0x34535047,400,4,9);
+  for(int k=0;k<2;k++)deep[k].reopen(k);
  }
  bool decode(File path,int magic,int num,int first,int limit){
   const int width=first==4?1:5;
@@ -158,7 +161,8 @@ struct Voice{
  double pos=0,rate=1;
  float gain=0,fall=1;
  int row=0;
- bool custom=false;
+ bool custom=false,wash=false;
+ double micPos=0;
 };
 static int extraArt(int note){
  switch(note){

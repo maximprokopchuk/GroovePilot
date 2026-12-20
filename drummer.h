@@ -25,7 +25,8 @@
   title(g,"Performance",36,217,155);
   text(g,"BAR   "+String(index+1)+" / "+String(a.bars()),195,218,122,28,mint,15,true);
   left(g,String(plan.size)+" hits     /     "+String(soft)+" added ghosts     /     "+String(alt)+" alternate hits",351,220,485);
-  text(g,"Height = velocity",875,218,203,26,faint,15,false,Justification::centredRight);
+  if(a.id>=composed)button(g,a.capture.natural?"As played":"On grid",907,214,172,mint,a.capture.natural);
+  else text(g,"Height = velocity",875,218,203,26,faint,15,false,Justification::centredRight);
   for(int r=0;r<8;r++){
    int y=255+23*r;
    text(g,names[r],37,y,98,21,accent(r),14,true,Justification::centredLeft);
@@ -79,6 +80,7 @@
  }
  void playerClick(int x,int y,bool right){
   auto& d=a.player;
+  if(y>=214&&y<246&&a.id>=composed&&x>=907&&x<1079){remember();a.capture.natural^=1;commit();return;}
   if(y>=137&&y<169){
    if(x>=204&&x<416){remember();d.enabled=x>=321;}
    else if(x>=444&&x<884){remember();d.set((x-444)/110);}

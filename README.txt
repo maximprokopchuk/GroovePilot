@@ -1,19 +1,40 @@
-GROOVE PILOT 5.0   /   Beta 1
+GROOVE PILOT 6.0   /   Beta 1
+
+Choose Library > Live MIDI to hear 343 performances from the Groove
+MIDI Dataset. Select Use BPM before loading to follow the recorded tempo
+in Free mode. Selecting a live groove bypasses Drummer. For an exact take
+keep As played and A Original. A grid cell may represent several hits.
+
+In Mics, Get ZIP opens the original DrumGizmo download. Extract DRSKit
+2.1 (2.80 GB ZIP) or CrocellKit 1.1 (5.65 GB ZIP). Use Link folder to
+select DRSKit or CrocellKit. Wait for Deep on before bouncing. The audio
+stays on your drive. To use it on another computer, link the folder
+there. Without these files the instrument uses compact sounds.
+Enable aux outputs in your DAW for eight close mic rows and five stereo
+returns. Stems only silences the main mix if any send is active.
+
+В Library нажми Live MIDI. Для исходного темпа включи Use BPM в режиме
+Free до выбора партии. Доступны 343 фрагмента Groove MIDI Dataset.
+В Mics нажми Get ZIP и распакуй архив. Через Link folder выбери DRSKit
+или CrocellKit. Дождись Deep on. На новом компьютере нужно заново
+указать путь к банкам. Без расширений будут играть компактные наборы.
+В DAW включи дополнительные стереовыходы и выбери Stems only, если
+хочешь сводить звук отдельно. См. сведения об авторах в NOTICE.txt.
 
 Open Drummer. Select Rock, Metal, Blues or Session and press Space.
 Compare A Original with B Live. New take changes the performance without
 rewriting your grid. Positive offsets play later. Right-click a slider to
 reset it. Ambience is an extra simulated room. Room in Mixer is recorded.
-Older projects start in A. Save a copy before upgrading an old session.
+Pre-v5 projects start in A. Save a copy before upgrading an old session.
 
 Открой Drummer, выбери Rock, Metal, Blues или Session и нажми пробел.
 Сравни A Original и B Live. New take меняет исполнение, сохраняя сетку.
 Положительный сдвиг ставит удар чуть позже. Правая кнопка сбрасывает
 регулятор. Ambience добавляет акустику, Room в Mixer меняет уровень
-записанных микрофонов. Старые проекты открываются в режиме A.
-Перед сохранением в версии 5 сделай копию проекта.
+записанных микрофонов. Проекты v1–v4 открываются в режиме A.
+Перед сохранением в версии 6 сделай копию проекта.
 
-Library offers 3,600 four-bar patterns. Search by name and filter by
+Library also offers 3,600 programmed four-bar patterns. Search by name and filter by
 style, feel, pulse or part. Click the star to save a favourite. Click the
 triangle to play. Space pauses or resumes local playback with editor focus.
 In Groove drag notes vertically or right-click for exact velocity (1–127).
@@ -41,7 +62,7 @@ sounds use Direct only. MIDI only silences the entire audio engine.
 Studio > Load WAV uses the first four bars of a guitar or bass recording
 to drive the kick. Set BPM and grid first. Start the audio on beat one.
 Save writes a .gpilot session with active imported one-shots. Back up
-older projects before saving in v5. MIDI export carries notes only.
+older projects before saving in v6. MIDI export carries notes only.
 
 Установи сборку для своей системы и обнови список плагинов в DAW.
 При первом запуске загрузка банков занимает несколько секунд.

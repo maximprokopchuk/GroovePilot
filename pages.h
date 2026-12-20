@@ -3,7 +3,8 @@
  String status;
  void nav(Graphics& g){
   const char* tabs[]={"Groove","Studio","Song","Mixer","Library"};
-  for(int j=0;j<5;j++)button(g,tabs[j],16+j*112,65,106,j==4?gold:mint,page==j);
+  for(int j=0;j<5;j++)button(g,tabs[j],16+j*99,65,94,j==4?gold:mint,page==j);
+  button(g,"Mics",511,65,62,mint,page==6);
   button(g,"Open",579,65,63,white);button(g,"Save",648,65,60,white);
   button(g,"Drummer",714,65,95,lilac,page==5);
   if(a.song)dragButton(g,"Drag MIDI song",820,282);
@@ -105,7 +106,7 @@
   left(g,"Undo restores the last edit.",858,689,229);
  }
  void setPage(int value){
-  page=value;if(page!=3&&page!=5)a.song=page==2&&a.count;
+  page=value;if(page!=3&&page!=5&&page!=6)a.song=page==2&&a.count;
   if(page==4)filterLibrary();
   if(page!=0)velRow=-1;
   syncFields();commit();
@@ -136,7 +137,7 @@
    });
  }
  void navClick(int x){
-  if(x>=16&&x<576)setPage((x-16)/112);
+  if(x>=16&&x<576)setPage(x>=511?6:(x-16)/99);
   else if(x>=579&&x<708)chooseFile(x<648?2:3);
   else if(x>=714&&x<809)setPage(5);
   else if(x>=820){
@@ -149,7 +150,7 @@
     PopupMenu menu;PopupMenu classic;
     for(int j=0;j<originals;j++)classic.addItem(j+1,String(library[j].style)+" / "+library[j].name,true,j==a.target);
     menu.addSubMenu("Originals",classic);
-    for(int k=originals;k<total;k+=1200){
+    for(int k=originals;k<composed;k+=1200){
      PopupMenu genre;
      for(int f=k;f<k+1200;f+=100){
       PopupMenu family;

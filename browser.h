@@ -1,5 +1,8 @@
  // Shared fractional scroll positions for the compact and full lists.
  double quickFraction=0,firstMatch=0;
+ bool liveOnly=false;
+ StringArray playedStyles;
+ String liveGenre(int i)const{return i==0?"Rock":i==1?"Funk":"Blues";}
  bool scrollGrab=false,scrollFull=false,onlyStars=false,useKit=false,useBpm=false;
  double grabOffset=0;
  int genre=-1,family=-1,timeFilter=-1,feelFilter=-1,partFilter=-1;
@@ -29,11 +32,18 @@
    int i=(j+originals)%total;
    const auto& g=library[i];
    if(onlyStars&&!stars[i])continue;
-   if(genre>=0&&(i<originals||(i-originals)/1200!=genre))continue;
-   if(family>=0&&(i<originals||(i-originals)/100!=family))continue;
+   if(liveOnly&&i<composed)continue;
+   if(liveOnly){
+    if(genre>=0&&liveGenre(genre)!=g.style)continue;
+    if(family>=0&&playedStyles[family]!=g.style)continue;
+    if(partFilter>=0&&String(g.form)!="Player "+String(partFilter+1))continue;
+   }else{
+    if(genre>=0&&(i<originals||String(g.style)!=library[originals+genre*1200].style))continue;
+    if(family>=0&&(i<originals||(i-originals)/100!=family))continue;
+    if(partFilter>=0&&String(g.form)!=forms[partFilter])continue;
+   }
    if(timeFilter>=0&&timeFilter!=g.pulse)continue;
    if(feelFilter>=0&&feelFilter!=g.feel)continue;
-   if(partFilter>=0&&String(g.form)!=forms[partFilter])continue;
    if(term.isNotEmpty()&&!(String(g.style)+" "+g.name+" "+g.form+" "+kits[g.kit]).containsIgnoreCase(term))continue;
    matches.push_back(i);
   }
@@ -89,15 +99,16 @@
   text(g,String((int)matches.size()),200,130,65,26,mint,16,true);
   left(g,"Genre",36,218,162);
   button(g,"All",204,214,58,white,genre<0);
-  for(int i=0;i<3;i++)button(g,library[originals+1200*i].style,36+77*i,254,72,mint,i==genre);
+  for(int i=0;i<3;i++)button(g,liveOnly?liveGenre(i):String(library[originals+1200*i].style),36+77*i,254,72,mint,i==genre);
   left(g,"Style",36,296,197);
-  button(g,family<0?"All styles    v":String(library[originals+family*100].family)+"    v",36,325,226,white);
+  button(g,family<0?"All styles    v":(liveOnly?playedStyles[family]:String(library[originals+family*100].family))+"    v",36,325,226,white);
   left(g,"Pulse",36,368,208);
   for(int i=0;i<4;i++)button(g,pulse[i],36+i*57,396,54,mint,i==timeFilter);
   left(g,"Feel",36,440,208);
   for(int i=0;i<3;i++)button(g,feels[i],36+i*77,467,72,lilac,i==feelFilter);
-  left(g,"Song part",36,512,215);
-  button(g,partFilter<0?"All parts    v":String(forms[partFilter])+"    v",36,540,226,white);
+  left(g,liveOnly?"Drummer":"Song part",36,512,215);
+  if(liveOnly)button(g,partFilter<0?"All players    v":"Player "+String(partFilter+1)+"    v",36,540,226,white);
+  else button(g,partFilter<0?"All parts    v":String(forms[partFilter])+"    v",36,540,226,white);
   button(g,"Favourites",36,593,145,gold,onlyStars);
   button(g,"Reset",187,593,75,white);
   rect(g,36,646,226,2,ink);
@@ -108,8 +119,9 @@
   rect(g,296,115,808,677,bg,12);
   text(g,"Play or select a groove",317,127,231,32,white,18,true,Justification::centredLeft);
   text(g,String(matches.empty()?0:int(firstMatch)+1)+" - "+String(std::min(int(matches.size()),int(firstMatch)+12))+"  /  "+String((int)matches.size()),572,127,245,32,faint,15,true);
+  button(g,"Live MIDI",831,127,132,lilac,liveOnly);
   button(g,"<",978,127,43,white);button(g,">",1028,127,43,white);
-  for(auto item:{std::pair<int,const char*>{362,"Groove"},{574,"Part"},{674,"BPM"},{734,"Feel"},{826,"4 bars"}})
+  for(auto item:{std::pair<int,const char*>{362,"Groove"},{574,liveOnly?"Player":"Part"},{674,"BPM"},{734,"Feel"},{826,"4 bars"}})
    left(g,item.second,item.first,168,158);
   drawScroll(g,true);
   g.saveState();g.reduceClipRegion(303,199,771,528);
@@ -148,6 +160,8 @@
     if(j<(int)matches.size()){
      if(x>=1027)toggleStar(matches[j]);else pickMatch(matches[j],x<352);
     }
+   }else if(y>=127&&y<159&&x>=831&&x<963){
+    liveOnly=!liveOnly;genre=family=partFilter=feelFilter=timeFilter=-1;onlyStars=false;query.clear();filterLibrary();
    }else if(y>=127&&y<159&&x>=978)moveScroll(true,x<1024?-12:12);
    else if(y>=741&&y<773){
     if(x>=850)setPage(0);
@@ -160,22 +174,23 @@
   if(y>=214&&y<246&&x>=204){genre=family=-1;}
   else if(y>=254&&y<286){toggle(genre,(x-36)/77);family=-1;}
   else if((y>=325&&y<357)||(y>=540&&y<572)){
-   bool isPart=y>=540;PopupMenu menu;menu.addItem(1,isPart?"All parts":"All styles");
-   if(isPart){for(int i=0;i<10;i++)menu.addItem(i+2,forms[i],true,partFilter==i);}
+   bool isPart=y>=540;PopupMenu menu;menu.addItem(1,isPart?(liveOnly?"All players":"All parts"):"All styles");
+   if(isPart){for(int i=0;i<10;i++)menu.addItem(i+2,liveOnly?"Player "+String(i+1):String(forms[i]),true,partFilter==i);}
+   else if(liveOnly){for(int i=0;i<playedStyles.size();i++)menu.addItem(i+2,playedStyles[i],true,family==i);}
    else for(int i=0;i<36;i++)if(genre<0||genre==i/12){
     auto& p=library[originals+i*100];
     menu.addItem(i+2,String(p.style)+"  /  "+p.family,true,family==i);
    }
    menu.showMenuAsync(PopupMenu::Options().withMaximumNumColumns(3),[self=Component::SafePointer<Panel>(this),isPart](int result){
     if(!self||!result)return;
-    if(isPart)self->partFilter=result-2;else self->family=result-2;
+    if(isPart)self->partFilter=result-2;else {self->family=result-2;if(self->liveOnly)self->genre=-1;}
     self->filterLibrary();
    });return;
   }else if(y>=396&&y<428)toggle(timeFilter,(x-36)/57);
   else if(y>=467&&y<499)toggle(feelFilter,(x-36)/77);
   else if(y>=593&&y<625){
    if(x<182)onlyStars=!onlyStars;
-   else {onlyStars=false;genre=family=timeFilter=feelFilter=partFilter=-1;query.clear();}
+   else {onlyStars=liveOnly=false;genre=family=timeFilter=feelFilter=partFilter=-1;query.clear();}
   }else if(y>=690&&y<722){if(x<150)useKit=!useKit;else useBpm=!useBpm;repaint();return;}
   else return;
   filterLibrary();
