@@ -2,3 +2,4 @@
 90cd67c53fa9ffaab4e810e5fa915ebb924ff9cb704576654be2720621f28143  GroovePilot-1.0-beta-win64.exe
 971e84afc84e1518c0b153ed701661079fa95e1612677ed153fabe5b16b57549  groove-pilot_1.0.0~beta1_amd64.deb
 a6f950f79d157e8efd5d7ed7f60663394483a60e309246821e3fa34beb42f8b4  GroovePilot-MIDI.zip
+e13040c825866aa1c1091c2df671f7bef0df598a8e050453c7088d6ad6e60a3a  GroovePilot-1.0-beta-universal.pkg
