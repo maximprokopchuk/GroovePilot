@@ -103,6 +103,16 @@ int suite(){
  int before=pilot.read().v[0][1];click(220,577);
  CHECK_GP(bool(before)!=bool(pilot.read().v[0][1]));
  click(298,76);click(970,562);CHECK_GP(pilot.read().parts[9].clip.v[0][1]==pilot.read().v[0][1]);
+ click(403,82);click(670,140);CHECK_GP(pilot.read().song&&pilot.read().kit==4&&pilot.read().mix.room==14);
+ click(1014,229);CHECK_GP(pilot.read().mix.channel[0].mute==1);
+ click(1057,278);CHECK_GP(pilot.read().mix.channel[1].solo==1);
+ click(791,229);CHECK_GP(pilot.read().mix.channel[0].tune>0);
+ click(856,679);CHECK_GP(pilot.read().mix.room>30&&pilot.read().mix.room<40);
+ click(862,29);CHECK_GP(pilot.read().mix.room==14);
+ // Restoring a song via Undo also returns to the Song page.
+ click(403,82);click(805,141);CHECK_GP(pilot.read().kit==5&&pilot.read().mix.channel[1].solo==0);
+ click(860,29);CHECK_GP(pilot.read().kit==4&&pilot.read().mix.channel[1].solo==1);
+ std::cout<<"Mixer presets, mute, solo, tuning, room and undo OK"<<std::endl;
  std::cout<<"Editor: cycle, generate, append, length, duplicate, delete, undo, edit, replace OK"<<std::endl;
  return 0;
 }
