@@ -1,4 +1,5 @@
-GROOVE PILOT 6.0   /   Beta 1
+GROOVE PILOT 6.0.0
+https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0
 
 Choose Library > Live MIDI to hear 343 performances from the Groove
 MIDI Dataset. Select Use BPM before loading to follow the recorded tempo
