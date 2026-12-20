@@ -1,0 +1,38 @@
+Groove Pilot 3 | Studio recordings and credits
+
+Drum samples provided by DrumGizmo.org
+
+DRS Rock and DRS Brushes use DRSKit 2.1 by the DrumGizmo team,
+recorded with instruments supplied by Jes Eiler / DRSDrums.
+https://www.drumgizmo.org/wiki/doku.php?id=kits:drskit
+https://drumgizmo.org/kits/DRSKit/DRSKit2_1.zip
+
+Crocell Metal uses CrocellKit 1.1 by the DrumGizmo team and Crocell,
+recorded at JBOSound with the microphone setup by Jacob Olsen.
+https://www.drumgizmo.org/wiki/doku.php?id=kits:crocellkit
+https://drumgizmo.org/kits/CrocellKit/CrocellKit1_1.zip
+
+Recordings and these adaptations are available under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+The samples have been selected, filtered, mixed into direct, overhead
+and room channels, levelled, shortened, faded and encoded as Ogg Vorbis.
+DRS Brushes also uses DRS stick articulations for optional auxiliary hits.
+No endorsement is implied. No Toontrack sounds are included.
+
+When using these sounds in a composition, include attribution wherever
+you give other credits, such as player credits or album notes. Example
+
+Drum samples from DRSKit and CrocellKit by DrumGizmo.org and Crocell,
+adapted for Groove Pilot, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.drumgizmo.org/wiki/doku.php?id=kits:drskit
+https://www.drumgizmo.org/wiki/doku.php?id=kits:crocellkit
+
+При публикации музыки укажи авторов сэмплов там, где размещаешь другие
+кредиты, например список музыкантов. Можно использовать текст выше
+и оставить только использованные наборы.
+
+To regenerate Live.gpb, extract the linked source archives into drskit_data/
+and crocellkit_data/ respectively, keeping their internal folder structure.
+Run python /path/to/sound/render.py from their parent directory with Python 3,
+NumPy, SciPy and soundfile 0.14.0. Clear the encoded/ cache after changing
+the selection or input recordings. Encoded Ogg stream IDs may differ.
