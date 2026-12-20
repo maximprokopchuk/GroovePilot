@@ -1,6 +1,6 @@
-# Groove Pilot 6 · Бета 1
+# Groove Pilot 6.0.0
 
-[English](README.md) · **Русский** · [Описание релиза](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0-beta.1)
+[English](README.md) · **Русский** · [Описание релиза](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0)
 
 В версии 6 можно сыграть грув живого барабанщика, управлять открытием хэта педалью и свести микрофоны на отдельных дорожках DAW. Добавлены **343 партии Live MIDI**, расширенные банки DRS и Crocell и **13 дополнительных стереовыходов**.
 
@@ -8,22 +8,23 @@
 
 ## Загрузки
 
-Для скачивания с GitHub войди в аккаунт с доступом к приватному репозиторию. В каждом установщике есть 12 вариантов установки с компактными банками и все 3979 грувов. Два дополнительных архива Deep доступны на сайте DrumGizmo.
+В каждый пакет входят 12 вариантов барабанных установок и все 3979 грувов. Можно сразу играть на компактных наборах. Дополнительные банки Deep загружаются отдельно с сайта DrumGizmo.
 
 | Платформа или файл | Скачать | В комплекте |
 |---|---|---|
-| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6.0-beta-universal.pkg) | Standalone · AU · VST3 |
-| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6.0-beta-win64.exe) | Standalone · VST3 |
-| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/groove-pilot_6.0.0~beta1_amd64.deb) | Standalone · VST3 |
-| MIDI · 3979 грувов | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-MIDI.zip) | 343 живых, 3600 программных и 36 исходных |
-| A/B · 51 с | [MP3](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-AB.mp3) | Рок, метал и блюз, сначала Compact, затем Deep |
-| Сравнение A/B · 48 кГц | [FLAC](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-AB.flac) | То же сравнение в FLAC с выровненной громкостью |
-| Примеры | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-examples.zip) | Шесть проектов A/B с MIDI, рифф и Audio Follow |
-| Контрольные суммы | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/SHA256SUMS.txt) | Проверка семи файлов |
+| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-universal.pkg) | Standalone · AU · VST3 |
+| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-win64.exe) | Standalone · VST3 |
+| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/groove-pilot_6.0.0_amd64.deb) | Standalone · VST3 |
+| Все MIDI · 3979 грувов | [ZIP](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-MIDI.zip) | 343 живых, 3600 программных и 36 исходных |
+| Live MIDI | [ZIP](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-Live-MIDI.zip) | 343 партии десяти барабанщиков |
+| Сравнение A/B · 51 с | [MP3](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-AB.mp3) | Рок, метал и блюз, сначала Compact, затем Deep |
+| Сравнение A/B · 48 кГц | [FLAC](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-AB.flac) | То же сравнение в формате без потерь |
+| Примеры | [ZIP](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-examples.zip) | Шесть проектов A/B с MIDI, рифф и Audio Follow |
+| Контрольные суммы | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/SHA256SUMS.txt) | Проверка восьми файлов выше |
 | DRSKit 2.1 | [ZIP · 2,80 ГБ](https://drumgizmo.org/kits/DRSKit/DRSKit2_1.zip) | Дополнительно · рок и щётки |
 | CrocellKit 1.1 | [ZIP · 5,65 ГБ](https://drumgizmo.org/kits/CrocellKit/CrocellKit1_1.zip) | Дополнительно · метал |
 
-[Все файлы](https://github.com/maximprokopchuk/GroovePilot/tree/71b031405f8c1f284581e6814bb7acff65587cb1) · [Версия 5](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v5.0.0-beta.1)
+[Все файлы 6.0.0](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0) · [Последний релиз](https://github.com/maximprokopchuk/GroovePilot/releases/latest) · [История версий](https://github.com/maximprokopchuk/GroovePilot/releases)
 
 **Перед обновлением** сохрани копии проектов. Версия 6 заменяет плагин и читает старые сессии. Предыдущие версии не откроют файлы, сохранённые в v6. Установщики для macOS и Windows без коммерческой цифровой подписи.
 
@@ -142,14 +143,14 @@
 
 Закрой DAW перед установкой и обнови список инструментов после неё.
 
-**macOS.** Открой PKG и следуй подсказкам установщика. Приложение появится в `/Applications`, AU — в `/Library/Audio/Plug-Ins/Components`, VST3 — в `/Library/Audio/Plug-Ins/VST3`. В Logic Pro выбери Audio Unit. У бета-установщика нет подписи Developer ID и нотариального заверения Apple. Gatekeeper может заблокировать установку. Проверь источник и контрольную сумму перед подтверждением. При сборке проверяются обе архитектуры и локальные подписи компонентов. Воспроизведение в DAW на Mac пока не проверялось.
+**macOS.** Открой PKG и следуй подсказкам установщика. Приложение появится в `/Applications`, AU — в `/Library/Audio/Plug-Ins/Components`, VST3 — в `/Library/Audio/Plug-Ins/VST3`. В Logic Pro выбери Audio Unit. Установщик без подписи Developer ID и нотариального заверения Apple. Gatekeeper может заблокировать установку. Проверь источник и контрольную сумму перед подтверждением. При сборке проверяются обе архитектуры и локальные подписи компонентов. Воспроизведение в DAW на Mac пока не проверялось.
 
 **Windows.** Запусти установщик с правами администратора. Выбери VST3, отдельное приложение или оба компонента. Плагин устанавливается в `C:\Program Files\Common Files\VST3`. Приложение появится в меню «Пуск». Удаление доступно через «Установленные приложения». Установщик без цифровой подписи. Запуск в Windows не проверен.
 
 **Linux.** Из каталога загрузок выполни
 
 ```bash
-sudo apt install ./groove-pilot_6.0.0~beta1_amd64.deb
+sudo apt install ./groove-pilot_6.0.0_amd64.deb
 groove-pilot
 ```
 

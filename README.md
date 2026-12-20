@@ -1,6 +1,6 @@
-# Groove Pilot 6 · Beta 1
+# Groove Pilot 6.0.0
 
-**English** · [Русский](README.ru.md) · [Release notes](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0-beta.1)
+**English** · [Русский](README.ru.md) · [Release notes](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0)
 
 Play a real drummer’s four-bar loop, adjust a hi-hat with a pedal and mix individual drum and microphone tracks in your DAW. Version 6 adds **343 Live MIDI performances**, optional high-detail DRS and Crocell recordings, and **13 stereo sends** alongside the main mix.
 
@@ -8,22 +8,23 @@ Play a real drummer’s four-bar loop, adjust a hi-hat with a pedal and mix indi
 
 ## Downloads
 
-Sign in to GitHub with access to this private repository. Every installer contains the compact sounds for 12 kit choices and all 3,979 grooves. The two optional Deep archives are hosted by DrumGizmo.
+The installers include 12 kit options and all 3,979 grooves. The optional Deep banks are hosted by DrumGizmo. You can try the instrument with the compact kits first.
 
 | Platform or file | Download | Contents |
 |---|---|---|
-| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6.0-beta-universal.pkg) | Standalone · AU · VST3 |
-| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6.0-beta-win64.exe) | Standalone · VST3 |
-| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/groove-pilot_6.0.0~beta1_amd64.deb) | Standalone · VST3 |
-| MIDI · 3,979 grooves | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-MIDI.zip) | 343 live, 3,600 programmed, 36 originals |
-| A/B · 51 s | [MP3](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-AB.mp3) | Rock, metal and blues, Compact then Deep |
-| A/B · 48 kHz | [FLAC](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-AB.flac) | Same loudness-matched comparison in FLAC |
-| Examples | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-examples.zip) | Six A/B projects with MIDI, a riff and Audio Follow |
-| Checksums | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/SHA256SUMS.txt) | Verify all seven files |
+| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-universal.pkg) | Standalone · AU · VST3 |
+| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-win64.exe) | Standalone · VST3 |
+| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/groove-pilot_6.0.0_amd64.deb) | Standalone · VST3 |
+| All MIDI · 3,979 grooves | [ZIP](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-MIDI.zip) | 343 live, 3,600 programmed, 36 originals |
+| Live MIDI | [ZIP](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-Live-MIDI.zip) | 343 performances by 10 drummers |
+| A/B · 51 s | [MP3](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-AB.mp3) | Rock, metal and blues, Compact then Deep |
+| A/B · 48 kHz | [FLAC](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-AB.flac) | Same comparison in lossless audio |
+| Examples | [ZIP](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/GroovePilot-6.0.0-examples.zip) | Six A/B projects with MIDI, a riff and Audio Follow |
+| Checksums | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.0/SHA256SUMS.txt) | Verify the eight files above |
 | DRSKit 2.1 | [ZIP · 2.80 GB](https://drumgizmo.org/kits/DRSKit/DRSKit2_1.zip) | Optional · Rock and Brushes |
 | CrocellKit 1.1 | [ZIP · 5.65 GB](https://drumgizmo.org/kits/CrocellKit/CrocellKit1_1.zip) | Optional · Metal |
 
-[All files](https://github.com/maximprokopchuk/GroovePilot/tree/71b031405f8c1f284581e6814bb7acff65587cb1) · [Version 5](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v5.0.0-beta.1)
+[All 6.0.0 files](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0) · [Latest release](https://github.com/maximprokopchuk/GroovePilot/releases/latest) · [Release history](https://github.com/maximprokopchuk/GroovePilot/releases)
 
 **Before updating** back up your projects. V6 replaces the existing instrument and reads earlier sessions. Older versions cannot open files saved by v6. The Windows and macOS installers are unsigned by a commercial publisher.
 
@@ -142,14 +143,14 @@ The meter is fixed at 4/4. MIDI export uses Type 0, channel 10, 480 PPQ and one 
 
 Close the DAW before installation and rescan instruments afterward.
 
-**macOS.** Open the PKG and follow Installer. The app goes in `/Applications`, the AU in `/Library/Audio/Plug-Ins/Components` and the VST3 in `/Library/Audio/Plug-Ins/VST3`. In Logic Pro, select the Audio Unit. The beta package has no Developer ID signature or Apple notarization. Gatekeeper may block it. Verify the checksum and source before approving installation. The build checks both CPU architectures and bundle signatures. Playback in a Mac DAW has not been tested.
+**macOS.** Open the PKG and follow Installer. The app goes in `/Applications`, the AU in `/Library/Audio/Plug-Ins/Components` and the VST3 in `/Library/Audio/Plug-Ins/VST3`. In Logic Pro, select the Audio Unit. The package has no Developer ID signature or Apple notarization. Gatekeeper may block it. Verify the checksum and source before approving installation. The build checks both CPU architectures and bundle signatures. Playback in a Mac DAW has not been tested.
 
 **Windows.** Run the EXE as administrator. The app appears in the Start menu and the VST3 goes in `C:\Program Files\Common Files\VST3`. Remove it through Installed apps. This installer is unsigned. The Windows build has not been tested in a DAW.
 
 **Debian.** From your download directory, run
 
 ```bash
-sudo apt install ./groove-pilot_6.0.0~beta1_amd64.deb
+sudo apt install ./groove-pilot_6.0.0_amd64.deb
 groove-pilot
 ```
 
