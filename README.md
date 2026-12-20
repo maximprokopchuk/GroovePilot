@@ -2,7 +2,7 @@
 
 Барабанный инструмент для DAW и отдельное приложение. Выбери грув, подстрой рисунок под рифф и перетащи четыре такта MIDI на дорожку. Можно играть встроенными акустическими барабанами или направить партию в EZdrummer.
 
-[Релиз и установщики](https://github.com/maximprokopchuk/groove-pilot/releases/tag/v1.0.0-beta.1) · [Демо MP3](GroovePilot-demo.mp3) · [Подробная инструкция](README.txt)
+[Релиз и установщики](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v1.0.0-beta.1) · [Демо MP3](GroovePilot-demo.mp3) · [Подробная инструкция](README.txt)
 
 ![Редактор Groove Pilot с открытой библиотекой грувов](Pilot.png)
 
