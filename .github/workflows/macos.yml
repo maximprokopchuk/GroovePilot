@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [build/v2-beta]
+    paths-ignore: [".github/workflows/windows.yml", "packaging/windows.nsi"]
 permissions:
   contents: read
 jobs:

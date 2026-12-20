@@ -27,7 +27,10 @@ jobs:
           Set-Location dist
           & "C:/Program Files (x86)/NSIS/makensis.exe" /NOCD /INPUTCHARSET UTF8 ../packaging/windows.nsi
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: GroovePilot-Windows
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            Windows/
           if-no-files-found: error

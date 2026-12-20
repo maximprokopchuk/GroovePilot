@@ -25,10 +25,10 @@ Section "Groove Pilot — документация" Core
   SetShellVarContext all
   SetRegView 64
   SetOutPath "$INSTDIR"
-  File "../Windows/*.txt"
-  File "../Windows/*.md"
-  File "../Windows/CREDITS"
-  File "../Windows/*GPL-*"
+  File "..\Windows\*.txt"
+  File "..\Windows\*.md"
+  File "..\Windows\CREDITS"
+  File "..\Windows\*GPL-*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "${KEY}" "DisplayName" "Groove Pilot"
   WriteRegStr HKLM "${KEY}" "DisplayVersion" "2.0.0-beta"
@@ -38,13 +38,13 @@ Section "Groove Pilot — документация" Core
 SectionEnd
 Section "VST3 x64"
   SetOutPath "${VST}\Contents\x86_64-win"
-  File "../Windows/Groove Pilot.vst3/Contents/x86_64-win/Groove Pilot.vst3"
+  File "..\Windows\Groove Pilot.vst3\Contents\x86_64-win\Groove Pilot.vst3"
   WriteRegDWORD HKLM "${KEY}" "VstInstalled" 1
 SectionEnd
 Section "Отдельное приложение"
   SetShellVarContext all
   SetOutPath "$INSTDIR"
-  File "../Windows/Groove Pilot.exe"
+  File "..\Windows\Groove Pilot.exe"
   WriteRegDWORD HKLM "${KEY}" "AppInstalled" 1
   CreateShortcut "$SMPROGRAMS\Groove Pilot\Groove Pilot.lnk" "$INSTDIR\Groove Pilot.exe"
 SectionEnd
