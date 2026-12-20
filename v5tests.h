@@ -8,6 +8,40 @@ static Pattern v5example(int j){
  }
  return a;
 }
+static int checkPerformanceMidi(Pilot& p,File dir){
+ auto a=p.read();a.select(1436);a.kit=4;a.player.set(1);
+ a.arrange();a.bpm=120;
+ a.player.amount[4]=100;
+ CHECK_GP(a.song&&a.bars()==56);
+ int alt=0,ghost=0;
+ for(int k=0;k<a.bars();k++){
+  BarPlan plan;plan.build(a,k,120);
+  auto path=dir.getChildFile("Song-bar.mid");CHECK_GP(exportMidi(a,path,k));
+  MidiFile f;FileInputStream in(path);CHECK_GP(f.readFrom(in)&&f.getLastTimestamp()==1920);
+  int n=0;
+  for(auto e:*f.getTrack(0))if(auto m=e->message;m.isNoteOn()){
+   CHECK_GP(n<plan.size);
+   auto h=plan.hits[n++];CHECK_GP(h.tick==m.getTimeStamp()&&h.note==m.getNoteNumber()&&h.velocity==m.getVelocity());
+   alt+=h.note!=a.mapping[h.row];ghost+=h.ghost;
+  }
+  CHECK_GP(n==plan.size);
+ }
+ std::cout<<"Song exports with alternate articulations "<<alt<<", ghost notes "<<ghost<<std::endl;
+ a.song=0;a.player.amount[Performance::room]=0;
+ p.write(a);p.prepareToPlay(48000,64);
+ AudioBuffer<float>b(2,64);MidiBuffer m;
+ m.addEvent(MidiMessage::noteOn(10,49,(uint8)112),0);
+ m.addEvent(MidiMessage::noteOn(10,46,(uint8)117),5);
+ p.processBlock(b,m);CHECK_GP(p.voices[0].fall==1&&p.voices[1].fall==1);
+ m.clear();m.addEvent(MidiMessage::aftertouchChange(10,49,116),0);
+ m.addEvent(MidiMessage::controllerEvent(10,4,66),4);p.processBlock(b,m);
+ CHECK_GP(p.voices[0].fall<1&&p.voices[1].fall<1&&p.voices[1].fall>p.voices[0].fall);
+ float softer=p.voices[1].fall;
+ m.clear();m.addEvent(MidiMessage::controllerEvent(10,4,127),0);p.processBlock(b,m);
+ CHECK_GP(p.voices[1].fall<softer);
+ std::cout<<"Pedal closure and cymbal choke OK"<<std::endl;
+ return 0;
+}
 int v5suite(){
  auto dir=File::getCurrentWorkingDirectory();
  Pattern a=v5example(0);
@@ -124,5 +158,6 @@ int v5suite(){
   CHECK_GP(actual==expected&&peak>.1&&peak<1);
   std::cout<<name<<" "<<b.bpm<<" bpm, "<<actual.size()<<" hits, peak "<<peak<<" RMS "<<std::sqrt(sum/(duration*2))<<std::endl;
  }
- return 0;
+ p.run=false;
+ return checkPerformanceMidi(p,dir);
 }
