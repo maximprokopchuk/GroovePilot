@@ -1,0 +1,8 @@
+b464a3d85084e9a0152ff8d92c640864e6b34e8860b08b73eeede20f8dccfd1c  GroovePilot-6.0.0-universal.pkg
+80db479e5eda1a7825c8efd723e783cbfdee76b3a6904e0251b4dd11b4e334c1  GroovePilot-6.0.0-win64.exe
+0dc1822612dc86aaf9436fd09d4ea33affe8c06a229bf6b93bec225ecb2715ef  groove-pilot_6.0.0_amd64.deb
+3d6dbfc260e548367945521bce8a554986c26ffd4b6cf0fbed957d79baa9fd8c  GroovePilot-6.0.0-Live-MIDI.zip
+23211e1c9d71c718d4d9d25804cefc200e9c0a3c2a727ce88976c7c52a726d29  GroovePilot-6.0.0-MIDI.zip
+355d283d5ffc93eecab9d7aca7ab4eaa103f9635ac41fe2359c89ca74ba8481e  GroovePilot-6.0.0-examples.zip
+aa266e6c865455c30acf5559f04d8af2e4836379c3b20ce39368e0135cd553f2  GroovePilot-6.0.0-AB.mp3
+e2dfd94620302ae16e6d400640a665ea8598c11c8eda532b9e876ff18c2189c2  GroovePilot-6.0.0-AB.flac
