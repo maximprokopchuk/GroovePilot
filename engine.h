@@ -47,16 +47,19 @@
    if(bank->hits[id][art].empty())id=0;
    auto& variations=bank->hits[id][art];
    if(variations.empty())return;
-   int size=int(variations.size()),rr=(art<=2&&size%3==0)?3:2;
+   int size=int(variations.size()),rr=(size%2!=0||(art<=2&&size%3==0))?3:2;
+   if(size<rr||size%rr||size/rr>8)return;
    int groups=size/rr;
    int band=std::min(groups-1,vel*groups/128);
    auto& serial=counter[id][art][band];
-   int index=band*rr+int(serial++%rr);
+   int index=band*rr+int(serial%rr);
    if(id==1&&art==0){
     // Crocell has separate left and right pedal recordings. Alternate across velocity changes.
     int side=int(pedal++%2);
-    if(index%2!=side)index=band*rr+((index%rr+1)%rr);
-   }
+    int base=band*rr;
+    index=base+((base%2==side)?int(serial%2)*2:1);
+    if(index!=base+1)++serial;
+   }else ++serial;
    sound=variations[index].view();
    level=live[r]*std::pow(vel/127.f,1.35f);
    if(id==2&&r!=0)level*=.88f;
