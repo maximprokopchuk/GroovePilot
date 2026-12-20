@@ -10,7 +10,7 @@ install -Dm755 "../Linux/$v" "$d/usr/lib/vst3/$v"
 install -m644 ../Linux/{*.txt,*.md,CREDITS,*GPL-*} "$d/usr/share/doc/groove-pilot/"
 cat >"$d/DEBIAN/control" <<CONTROL
 Package: groove-pilot
-Version: 1.0.0~beta1
+Version: 2.0.0~beta1
 Architecture: amd64
 Maintainer: Groove Pilot <maximprokopchuk@users.noreply.github.com>
 Section: sound
@@ -29,4 +29,4 @@ Icon=audio-x-generic
 Terminal=false
 Categories=AudioVideo;Audio;Music;
 DESKTOP
-dpkg-deb --root-owner-group -Zxz -z4 --build "$d" groove-pilot_1.0.0~beta1_amd64.deb
+dpkg-deb --root-owner-group -Zxz -z4 --build "$d" groove-pilot_2.0.0~beta1_amd64.deb

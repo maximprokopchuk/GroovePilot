@@ -1,9 +1,12 @@
+#define GP_TEST
 #include "main.cpp"
 #include <iostream>
 #include <fstream>
 #include "demo.h"
+#include "v2tests.h"
 int main(){
  ScopedJuceInitialiser_GUI gui;
+ if(int rc=suite())return rc;
  if(int code=renderDemo())return code; Pilot p;p.prepareToPlay(48000,512);
  File dir=File::getCurrentWorkingDirectory();
  for(int i=0;i<total;i++){

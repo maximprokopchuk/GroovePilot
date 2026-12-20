@@ -1,8 +1,8 @@
 Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Groove Pilot 1.0 Beta"
-OutFile "GroovePilot-1.0-beta-win64.exe"
+Name "Groove Pilot 2.0 Beta"
+OutFile "GroovePilot-2.0-beta-win64.exe"
 InstallDir "$PROGRAMFILES64\Groove Pilot"
 RequestExecutionLevel admin
 SetCompressor /SOLID zlib
@@ -31,7 +31,7 @@ Section "Groove Pilot — документация" Core
   File "../Windows/*GPL-*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "${KEY}" "DisplayName" "Groove Pilot"
-  WriteRegStr HKLM "${KEY}" "DisplayVersion" "1.0.0-beta"
+  WriteRegStr HKLM "${KEY}" "DisplayVersion" "2.0.0-beta"
   WriteRegStr HKLM "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   CreateDirectory "$SMPROGRAMS\Groove Pilot"
   CreateShortcut "$SMPROGRAMS\Groove Pilot\Readme.lnk" "$INSTDIR\README.txt"

@@ -13,7 +13,7 @@ constexpr int total=sizeof library/sizeof *library;
 constexpr const char* names[]={"Kick","Snare","Hi-hat","Open hat","Ride","Crash","High tom","Floor tom"};
 constexpr int notes[]={36,38,42,46,51,49,48,41};
 inline unsigned hash32(unsigned x){x^=x>>16;x*=0x7feb352d;x^=x>>15;x*=0x846ca68b;return x^(x>>16);}
-struct Pattern {
+struct BaseBeat {
  int version=1,id=0,bpm=120,pulse=1,feel=1,kit=0,seed=1,locks=0,muted=0,autoSync=1;
  int d[12]={50,50,50,10,0,14,0,0,40,15,0,70};
  unsigned char v[8][64]={};
@@ -61,3 +61,4 @@ struct Pattern {
   std::copy(a,a+8,d);generate();
  }
 };
+#include "arranger.h"

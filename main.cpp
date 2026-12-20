@@ -13,20 +13,12 @@ static int rowOf(int note){
  for(int i=0;i<8;i++)if(notes[i]==note)return i;
  switch(note){case 35:return 0;case 40:case 37:return 1;case 44:return 2;case 53:return 4;case 57:return 5;case 50:case 47:return 6;case 43:case 45:return 7;}return -1;
 }
-static bool exportMidi(Pattern a,File f){
- MidiMessageSequence seq;
- auto add=[&](MidiMessage m,int t){m.setTimeStamp(t);seq.addEvent(m);};
- add(MidiMessage::tempoMetaEvent(60000000/a.bpm),0);add(MidiMessage::timeSignatureMetaEvent(4,4),0);
- for(int i=0;i<a.n()*4;i++)for(int r=0;r<8;r++)if(auto v=a.v[r][i]){
-  add(MidiMessage::noteOn(10,notes[r],v),a.tick(i));
-  add(MidiMessage::noteOff(10,notes[r]),a.tick(i)+36);
- }
- add(MidiMessage::endOfTrack(),7680);
- MidiFile mid;mid.setTicksPerQuarterNote(480);mid.addTrack(seq);
- FileOutputStream out(f);return out.openedOk()&&out.setPosition(0)&&out.truncate().wasOk()&&mid.writeTo(out,0);
-}
+#include "miditools.h"
 class Pilot:public AudioProcessor {
 public:
+ std::atomic<int> currentPart{-1},currentBar{0};
+ BarPlan plan;int cached=-1,offPitch[8]={};double cachedBpm=0;
+ unsigned generation=1,seen=0;
  SpinLock guard; Pattern state,p;
  std::atomic<bool> run{false},host{false};
  std::atomic<int> step{-1},preview{-1},tempo{120};
@@ -39,7 +31,7 @@ public:
   state.select(0);p=state;
  }
  Pattern read(){SpinLock::ScopedLockType lock(guard);return state;}
- void write(const Pattern& a){SpinLock::ScopedLockType lock(guard);state=a;}
+ void write(const Pattern& a){SpinLock::ScopedLockType lock(guard);state=a;++generation;}
  const String getName()const override{return "Groove Pilot";}
  bool acceptsMidi()const override{return true;}
  bool producesMidi()const override{return true;}
@@ -51,11 +43,7 @@ public:
  void changeProgramName(int,const String&)override{}
  void getStateInformation(MemoryBlock& b)override{auto a=read();b.replaceAll(&a,sizeof a);}
  void setStateInformation(const void* data,int len)override{
-  Pattern a;if(len!=sizeof a)return;memcpy(&a,data,len);
-  if(unsigned(a.autoSync)>1||unsigned(a.seed)>100000000||a.version!=1||unsigned(a.id)>=total||unsigned(a.kit)>2||unsigned(a.feel)>2||unsigned(a.pulse)>3||a.bpm<30||a.bpm>300)return;
-  for(auto x:a.d)if(unsigned(x)>100)return;
-  for(auto& row:a.v)for(auto x:row)if(x>127)return;
-  write(a);
+  Pattern a;if(decodeState(a,data,len))write(a);
  }
  bool hasEditor()const override{return true;}
  AudioProcessorEditor* createEditor()override;
@@ -70,12 +58,15 @@ public:
  }
  void processBlock(AudioBuffer<float>& audio,MidiBuffer& midi)override{
   ScopedNoDenormals no;
-  {SpinLock::ScopedTryLockType l(guard);if(l.isLocked())p=state;}
+  {SpinLock::ScopedTryLockType l(guard);if(l.isLocked()&&seen!=generation){
+   if(p.song!=state.song)phase=0;
+   p=state;cached=-1;seen=generation;
+  }}
   audio.clear();output.clear();
-  bool synced=false;double bpm=p.bpm;
+  int bars=p.bars();double duration=bars*1920.;bool synced=false;double bpm=p.bpm;
   if(p.autoSync)if(auto* h=getPlayHead())if(auto pos=h->getPosition())if(pos->getIsPlaying()){
    synced=true;bpm=jlimit(1.,999.,pos->getBpm().orFallback(bpm));
-   if(auto ppq=pos->getPpqPosition()){phase=fmod(*ppq*480,7680.);if(phase<0)phase+=7680;}
+   if(auto ppq=pos->getPpqPosition()){phase=fmod(*ppq*480,duration);if(phase<0)phase+=duration;}
   }
   if(host.exchange(synced)&&!synced)run=false;
   bool active=synced||run.load();tempo=int(bpm+.5);
@@ -86,24 +77,31 @@ public:
   auto it=midi.begin();
   int r0=preview.exchange(-1);if(r0>=0)hit(r0,112);
   for(int r=0;r<8;r++)if(off[r]){
-   if(off[r]<=len||!active){output.addEvent(MidiMessage::noteOff(10,notes[r]),active?off[r]-1:0);off[r]=0;}else off[r]-=len;
+   if(off[r]<=len||!active){output.addEvent(MidiMessage::noteOff(10,offPitch[r]),active?off[r]-1:0);off[r]=0;}else off[r]-=len;
   }
-  if(active)for(int s=0;s<4*p.n();s++){
-   double t=p.tick(s)-phase;if(t< -1e-6)t+=7680;
-   for(;t<len*delta-1e-6;t+=7680){
-    int i=std::max(0,int(t/delta));step=s;
-    for(int r=0;r<8;r++)if(auto vel=p.v[r][s]){
-     output.addEvent(MidiMessage::noteOn(10,notes[r],vel),i);
-     int end=i+std::max(1,int(36/delta));
-     if(end<len)output.addEvent(MidiMessage::noteOff(10,notes[r]),end);
-     else off[r]=end-len+1;
+  if(active){
+   phase=fmod(phase,duration);
+   int begin=int(phase/1920.);
+   for(int b=begin;b*1920.<phase+len*delta-1e-6;b++){
+    int bar=b%bars;
+    if(bar!=cached||cachedBpm!=bpm){plan.build(p,bar,bpm);cached=bar;cachedBpm=bpm;}
+    currentPart=plan.section;currentBar=bar;
+    step=(plan.local%4)*plan.steps+int(std::max(0.,phase-b*1920.)*plan.steps/1920.);
+    for(int j=0;j<plan.size;j++){
+     auto h=plan.hits[j];double t=b*1920.+h.tick-phase;
+     if(t< -1e-6||t>=len*delta-1e-6)continue;
+     int i=std::max(0,int(t/delta+1e-6)),r=h.row;
+     output.addEvent(MidiMessage::noteOn(10,p.mapping[r],(uint8)h.velocity),i);
+     int end=i+std::max(1,int(24/delta));
+     if(end<len)output.addEvent(MidiMessage::noteOff(10,p.mapping[r]),end);
+     else{off[r]=end-len+1;offPitch[r]=p.mapping[r];}
     }
    }
-  }
-  if(active)phase=fmod(phase+len*delta,7680.);
+   phase=fmod(phase+len*delta,duration);
+  }else{currentPart=-1;currentBar=0;}
   auto gen=output.begin();
   for(int i=0;i<len;i++){
-   auto trigger=[&](auto& cur,auto end){while(cur!=end&&(*cur).samplePosition<=i){auto e=*cur;if(e.numBytes==3&&(e.data[0]&240)==144&&e.data[2])hit(rowOf(e.data[1]),e.data[2]);++cur;}};
+   auto trigger=[&](auto& cur,auto end){while(cur!=end&&(*cur).samplePosition<=i){auto e=*cur;if(e.numBytes==3&&(e.data[0]&240)==144&&e.data[2])hit(p.mapped(e.data[1])>=0?p.mapped(e.data[1]):rowOf(e.data[1]),e.data[2]);++cur;}};
    trigger(gen,output.end());trigger(it,midi.end());
    float mix[2]={};
    for(auto& v:voices)if(v.gain){

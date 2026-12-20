@@ -1,0 +1,33 @@
+name: Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [build/v2-beta]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release --parallel 3
+      - shell: pwsh
+        run: |
+          $art = "build/GroovePilot_artefacts/Release"
+          New-Item -ItemType Directory Windows, dist
+          Copy-Item "$art/Standalone/Groove Pilot.exe" Windows
+          Copy-Item "$art/VST3/Groove Pilot.vst3" Windows -Recurse
+          Copy-Item README.txt,AGPL-3.0,GPL-3,JUCE-LICENSE.md,SDK-LICENSE.txt,samples/CREDITS,samples/Colombo.txt,samples/GPL-2 Windows
+          if (!(Test-Path "Windows/Groove Pilot.vst3/Contents/x86_64-win/Groove Pilot.vst3")) { throw "Missing VST3" }
+          if (!(Test-Path "C:/Program Files (x86)/NSIS/makensis.exe")) { choco install nsis -y --no-progress }
+          Set-Location dist
+          & "C:/Program Files (x86)/NSIS/makensis.exe" /NOCD /INPUTCHARSET UTF8 ../packaging/windows.nsi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: GroovePilot-Windows
+          path: dist/*.exe
+          if-no-files-found: error

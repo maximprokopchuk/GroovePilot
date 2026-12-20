@@ -10,8 +10,8 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
   top=0;
  }
  void timerCallback()override{
-  auto b=proc.read();if(memcmp(&a,&b,sizeof a)){a=b;filter=0;refresh();top=std::min(a.id,total-6);}
-  if(follow&&proc.step>=0)bar=std::min(3,proc.step/a.n());
+  auto b=proc.read();if(memcmp(&a,&b,sizeof a)){a=b;page=a.song?2:0;selected=0;filter=0;refresh();top=std::min(a.id,total-6);}
+  if(follow&&proc.step>=0)bar=jlimit(0,3,proc.step.load()/a.n());
   repaint();
  }
  void commit(){proc.write(a);repaint();}
@@ -35,21 +35,30 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
  static constexpr const char* pulse[]={"1/4","1/8","1/16","Triplet"};
  static constexpr const char* feels[]={"Half","Normal","Double"};
  static constexpr int drums[][3]={{616,226,64},{558,277,49},{495,239,36},{502,164,43},{724,169,61},{567,143,51},{629,175,40},{710,274,53}};
+ #include "pages.h"
 public:
+#ifdef GP_TEST
+ void setTestPage(int i){setPage(i);}
+#endif
  Panel(Pilot& p):AudioProcessorEditor(p),proc(p),a(p.read()){
   for(auto g:library)genres.addIfNotAlreadyThere(g.style);refresh();top=std::min(a.id,total-6);
-  setSize(1120,760);setResizable(true,true);setResizeLimits(784,532,1792,1216);
-  if(auto* c=getConstrainer())c->setFixedAspectRatio(1120./760);
+  page=a.song?2:0;setSize(1120,808);setResizable(true,true);setResizeLimits(784,566,1792,1293);
+  if(auto* c=getConstrainer())c->setFixedAspectRatio(1120./808);
   startTimerHz(20);
  }
  void paint(Graphics& g)override{
-  g.fillAll(ink);g.addTransform(AffineTransform::scale(getWidth()/1120.f,getHeight()/760.f));
+  g.fillAll(ink);g.addTransform(AffineTransform::scale(getWidth()/1120.f,getHeight()/808.f));
   text(g,"GROOVE",14,12,116,40,white,27,true);text(g,"PILOT",129,12,81,40,mint,27,true);
   text(g,"KIT",235,16,40,32,faint,13,true);button(g,String(kits[a.kit])+"   +",280,16,169,white);
   button(g,a.muted?"MIDI only":"Audio + MIDI",460,16,114,mint);
   button(g,"-",607,16,32,white);text(g,String(proc.host?proc.tempo.load():a.bpm)+" BPM",640,16,85,32,white,16,true);button(g,"+",726,16,32,white);
   button(g,a.autoSync?"Sync":"Free",764,16,60,mint,a.autoSync);button(g,"Undo",832,16,78,history.empty()?faint:white);
   button(g,proc.host?"DAW sync":proc.run?"Stop":"Play",922,16,180,mint,true);
+  text(g,"2",210,11,18,32,gold,17,true);
+  nav(g);
+  if(page==1){studio(g);return;}
+  if(page==2){songView(g);return;}
+  g.addTransform(AffineTransform::translation(0,48));
   rect(g,16,64,419,284,bg,12);rect(g,445,64,345,284,bg,12);rect(g,800,64,304,284,bg,12);
   text(g,"GROOVES",30,74,95,32,white,18,true);button(g,genres[filter]+"  v",139,74,134,mint);
   button(g,"<",348,74,32,white);button(g,">",387,74,32,white);
@@ -66,7 +75,7 @@ public:
   }
   for(int r:{0,6,7,1,3,5,2,4}){
    auto [x,y,z]=drums[r];bool cym=r>=2&&r<=5;auto c=cym?Colour(0xffc79750):r==1?Colour(0xffbecad0):Colour(0xff627780);
-   if(proc.step>=0&&a.v[r][proc.step%64])c=accent(r);
+   if(proc.step>=0&&a.value(r,std::max(0,proc.step.load())%64))c=accent(r);
    g.setColour(ink);g.fillEllipse(x-z-4,y-z-2,z*2+8,z*2+10);
    ColourGradient grad(c.brighter(.6f),x-z*.4f,y-z*.45f,c.darker(1.7f),x+z*.8f,y+z*.9f,false);
    grad.addColour(.52,c);g.setGradientFill(grad);g.fillEllipse(x-z,y-z,2*z,2*z);
@@ -87,7 +96,7 @@ public:
   text(g,"FEEL",363,360,54,32,faint,13,true);
   for(int i=0;i<3;i++)button(g,feels[i],421+81*i,360,76,lilac,i==a.feel);
   button(g,"Variation",684,360,123,gold,true);button(g,"Simplify",816,360,99,white);
-  button(g,"Drag / Save MIDI",925,360,179,mint,true);
+  button(g,"16 groove presets",925,360,179,mint,true);
   rect(g,16,404,1088,48,bg);
   for(int r=0;r<4;r++){text(g,extra[r],25+270*r,410,85,36,white,15,true);fader(g,8+r,120+270*r,426,110);}
   text(g,"BAR",19,462,44,32,faint,13,true);
@@ -101,7 +110,7 @@ public:
    bool first=k%(a.n()/4)==0;
    text(g,first?String(1+k/(a.n()/4)):(a.n()==12?"-":k%2?".":"+"),x,494,w,22,s==proc.step?mint:first?white:faint,15,true);
    for(int r=0;r<8;r++){
-    int y=517+29*r,v=a.v[r][s];
+    int y=517+29*r,v=a.value(r,s);
     if(k==0)text(g,names[r],24,y,102,24,accent(r),16,true,Justification::centredLeft);
     rect(g,x+3,y,w-6,24,s==proc.step?Colour(0xff526575):first?Colour(0xff344149):Colour(0xff252e36),4);
     if(v){int h=5+v*19/127;rect(g,x+3,y+24-h,w-6,h,accent(r).withAlpha(.45f+v*.004f),4);}
@@ -116,10 +125,11 @@ public:
  }
  void scroll(int dir){top=jlimit(0,std::max(0,int(list.size())-6),top+dir);repaint();}
  void mouseWheelMove(const MouseEvent& e,const MouseWheelDetails& w)override{
-  if(e.x*1120/getWidth()<440)scroll(w.deltaY<0?1:-1);
-  else if(e.y*760/getHeight()<64){a.bpm=jlimit(30,300,a.bpm+(w.deltaY>0?1:-1));commit();}
+  if(page==0&&e.x*1120/getWidth()<440)scroll(w.deltaY<0?1:-1);
+  else if(e.y*808/getHeight()<64){a.bpm=jlimit(30,300,a.bpm+(w.deltaY>0?1:-1));commit();}
  }
  void mouseDrag(const MouseEvent& e)override{
+  if(adjust>=0){setAmount(e.x*1120/getWidth());return;}
   if(slider>=0)change(e.x*1120/getWidth());
   else if(dragged&&e.getDistanceFromDragStart()>5){
    dragged=false;auto f=File::getSpecialLocation(File::tempDirectory).getNonexistentChildFile("Groove Pilot",".mid");
@@ -128,19 +138,25 @@ public:
   }
  }
  void mouseUp(const MouseEvent&)override{
-  slider=-1;if(!dragged)return;dragged=false;
+  adjust=-1;slider=-1;if(!dragged)return;dragged=false;
   auto b=a;if(proc.host)b.bpm=proc.tempo;
-  chooser=std::make_unique<FileChooser>("Save MIDI",File::getSpecialLocation(File::userDocumentsDirectory).getChildFile(String(library[a.id].name)+".mid"),"*.mid");
+  chooser=std::make_unique<FileChooser>("Save MIDI",File::getSpecialLocation(File::userDocumentsDirectory).getChildFile((a.song?String("Groove Pilot Song"):String(library[a.id].name))+".mid"),"*.mid");
   chooser->launchAsync(FileBrowserComponent::saveMode|FileBrowserComponent::canSelectFiles|FileBrowserComponent::warnAboutOverwriting,[b](const FileChooser& fc){
    auto f=fc.getResult();if(f!=File()&&!exportMidi(b,f.withFileExtension("mid")))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"MIDI","Cannot write file");
   });
  }
  void mouseDown(const MouseEvent& e)override{
-  int x=e.x*1120/getWidth(),y=e.y*760/getHeight();bool right=e.mods.isRightButtonDown();
+  int x=e.x*1120/getWidth(),y=e.y*808/getHeight();bool right=e.mods.isRightButtonDown();
+  if(y>=60&&y<108){navClick(x);return;}
+  if(y>=108){
+   if(page==1){studioClick(x,y,right);return;}
+   if(page==2){songClick(x,y,right);return;}
+   y-=48;
+  }
   if(y<60){
    if(x>=922&&!proc.host)proc.run=!proc.run;
    else if(x>=764&&x<824){a.autoSync=!a.autoSync;proc.run=false;}
-   else if(x>=832&&x<910&&!history.empty()){a=history.back();history.pop_back();filter=0;refresh();top=std::min(total-6,a.id);}
+   else if(x>=832&&x<910&&!history.empty()){a=history.back();page=a.song?2:page==2&&a.count?0:page;selected=std::min(selected,std::max(0,a.count-1));history.pop_back();filter=0;refresh();top=std::min(total-6,a.id);}
    else if(x>=280&&x<449)a.kit=(a.kit+(right?2:1))%3;
    else if(x>=460&&x<574)a.muted=!a.muted;
    else if(x>=607&&x<758)a.bpm=jlimit(30,300,a.bpm+(x<680?-1:1)*(e.mods.isShiftDown()?10:1));
@@ -159,13 +175,13 @@ public:
     else proc.preview=r;
    }
   }else if(y>=360&&y<392){
-   if(x>=925){dragged=true;return;}
+   if(x>=925){presetMenu();return;}
    remember();
    if(x>=80&&x<352){
     int q=(x-80)/68;if((q==3)!=(a.pulse==3)){
      int old=a.n(),n=q==3?12:16;Pattern copy=a;
      for(int r=0;r<8;r++)if(a.locks>>r&1){memset(a.v[r],0,64);for(int k=0;k<4*old;k++){int i=k*n/old;a.v[r][i]=std::max(a.v[r][i],copy.v[r][k]);}}
-    }a.pulse=q;
+    }a.pulse=q;for(auto& length:a.cycle)length=std::min(length,a.n()*4);
    }else if(x>=421&&x<664)a.feel=(x-421)/81;
    else if(x>=684&&x<810){a.seed++;for(int r=0;r<8;r++)if(!(a.locks>>r&1)&&a.d[r]>0)a.d[r]=jlimit(1,100,a.d[r]+int(hash32(a.seed+r)%23)-9);}
    else if(x>=816&&x<916){for(int r=0;r<=8;r++)if(!(a.locks>>r&1))a.d[r]=a.d[r]*3/4;}
