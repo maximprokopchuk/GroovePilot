@@ -6,8 +6,10 @@
 #include "v2tests.h"
 #include "v3tests.h"
 #include "v4tests.h"
+#include "v5tests.h"
 int main(){
  ScopedJuceInitialiser_GUI gui; SharedResourcePointer<StudioBank> bank;CHECK_GP(bank->ready&&bank->classic&&bank->sessions&&bank->tama);
+ if(int rc=v5suite())return rc;
  if(int rc=v4suite())return rc;
  if(int rc=v3suite())return rc;
  if(int rc=suite())return rc;

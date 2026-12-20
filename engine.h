@@ -10,11 +10,43 @@
  }
  Voice voices[96];int cursor=0,hatCC=-1;
  unsigned counter[9][16][8]={};
+ Ambience ambience;
+ struct Variation {
+  unsigned serial=0;
+  int last=-1,previous=-1;
+  int choose(int count,int vel,int width,unsigned key){
+   // Weight neighbouring recorded takes by distance in velocity. Keep the
+   // attack of one take intact. Do not mix unrelated microphone phases.
+   float centre=std::clamp(vel*count/128.f-.5f,0.f,float(count-1));
+   width=std::min(width,count);
+   int begin=std::clamp(int(centre-(width-1)*.5f+.5f),0,count-width);
+   float weights[5]={},sum=0;
+   for(int j=0;j<width;j++){
+    int i=begin+j;
+    if(i==last)continue;
+    float dist=std::abs(i-centre);
+    weights[j]=(i==previous?.42f:1.f)/(1.f+dist*dist*2.7f);
+    sum+=weights[j];
+   }
+   float x=(hash32(++serial*653u+key)%65536)/65536.f*sum;
+   int index=begin;
+   for(int j=0;j<width;j++)if(weights[j]>0){
+    index=begin+j;
+    x-=weights[j];if(x<0)break;
+   }
+   previous=last;last=index;
+   return index;
+  }
+ } pool[9][16][2];
+ int takeIndex(int id,int art,int vel,int count,int width,int side=0){
+  return pool[id][art][side].choose(count,vel,width,p.player.seed*3109u+id*983u+art*131u+side);
+ }
  int previousLayer[5][16]={};
  float envelope=0,release=0,attack=0,choke=0;
  std::atomic<float> peaks[8]{};
  float panGain[8][2]{},peak[8]{},body=1,air=0,space=0,glue=0,outputGain=1;
  void coefficients(){
+  ambience.update(p.player,sr);
   auto& m=p.mix;
   bool solo=false;
   for(auto& c:m.channel)solo|=bool(c.solo);
@@ -28,11 +60,13 @@
  }
  void resetAudio(){
   for(auto& v:voices)v={};
+  ambience.prepare(sr);
+  for(auto& kit:pool)for(auto& group:kit)for(auto& side:group)side={};
   std::memset(counter,0,sizeof counter);std::memset(previousLayer,0,sizeof previousLayer);cursor=0;envelope=0;hatCC=-1;
   release=float(std::exp(-1/(sr*.115)));attack=float(std::exp(-1/(sr*.004)));
   choke=float(std::exp(-1/(sr*.007)));coefficients();
  }
- void chokeHat(){for(auto& v:voices)if(v.row==3&&v.gain)v.fall=std::min(v.fall,choke);}
+ void chokeHat(float speed=0){for(auto& v:voices)if(v.row==3&&v.gain)v.fall=std::min(v.fall,speed>0?speed:choke);}
  void hit(int r,int vel,int art=-1){
   if(unsigned(r)>=8||!vel||p.muted)return;
   auto& ch=p.mix.channel[r];
@@ -40,6 +74,7 @@
   static constexpr float levels[]={.75f,.65f,.25f,.24f,.31f,.36f,.56f,.58f};
   static constexpr float live[]={.81f,.78f,.21f,.20f,.255f,.29f,.62f,.66f};
   int kit=sourceKit(ch.source,p.kit);
+  bool vary=p.player.enabled&&p.player.variations;
   Sample sound;float level=levels[r]*vel/127.f;double pitch=1;
   if(ch.source==7&&activeKit[r])sound=activeKit[r]->view();
   else if(kit>=7&&bank->sessions){
@@ -51,7 +86,8 @@
    // AVL supplies five distinct dynamics. Alternate a repeated strike
    // with a neighbouring layer, keeping gain tied to incoming velocity.
    int& prev=previousLayer[id-4][art];
-   if(prev==target+1){
+   if(vary)index=takeIndex(id,art,vel,5,3);
+   else if(prev==target+1){
     bool up=target==0||(target<4&&counter[id][art][target]++%2==0);
     index+=up?1:-1;
    }
@@ -72,10 +108,14 @@
    if((id==1||id==3)&&art==0){
     // Crocell and Muldjord have separate left and right pedal recordings. Alternate across velocity changes.
     int side=int(pedal++%2);
+    if(vary)index=2*takeIndex(id,art,vel,size/2,4,side)+side;
+    else{
     int base=band*rr;
     index=base+((base%2==side)?int(serial%2)*2:1);
     if(index!=base+1)++serial;
-   }else ++serial;
+    }
+   }else if(vary)index=takeIndex(id,art,vel,size,rr+2);
+   else ++serial;
    sound=variations[index].view();
    level=live[r]*std::pow(vel/127.f,1.35f);
    if(id==2&&r!=0)level*=.88f;
@@ -84,6 +124,11 @@
    if(kit==2)pitch=r<2?1.12:.94;
   }
   if(!sound.data)return;
+  if(p.player.enabled&&(r<2||r>=6)&&p.player.amount[Performance::rebound]){
+   // A new stroke damps the ringing head. Leave the cymbal wash alone.
+   float damping=float(std::exp(-p.player.amount[Performance::rebound]/(.095*sr*100.)));
+   for(auto& prev:voices)if(prev.row==r&&prev.gain)prev.fall=std::min(prev.fall,damping);
+  }
   auto& v=voices[cursor];cursor=(cursor+1)%96;
   float fall=ch.decay==100?1.f:float(std::exp(-.002*(100-ch.decay)*(100-ch.decay)/sr));
   v={sound,0,sound.rate/sr*pitch*std::exp2(ch.tune/12.),level/32768.f,fall,r,ch.source==7};
@@ -102,6 +147,7 @@
    }
    v.pos+=v.rate;v.gain*=v.fall;
   }
+  ambience.add(mix);
   float pk=std::max(std::abs(mix[0]),std::abs(mix[1]));
   envelope=pk+(envelope-pk)*(pk>envelope?attack:release);
   float gain=outputGain*(1+.28f*glue)/(1+glue*3.4f*std::max(0.f,envelope-.12f));

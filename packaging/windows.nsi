@@ -3,8 +3,8 @@ Unicode true
 !define MUI_UNICON "..\packaging\icon.ico"
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Groove Pilot 4.0 Beta"
-OutFile "GroovePilot-4.0-beta-win64.exe"
+Name "Groove Pilot 5.0 Beta"
+OutFile "GroovePilot-5.0-beta-win64.exe"
 InstallDir "$PROGRAMFILES64\Groove Pilot"
 RequestExecutionLevel admin
 SetCompressor /SOLID zlib
@@ -35,7 +35,7 @@ Section "Groove Pilot — банки и документация" Core
   File "..\Windows\*GPL-*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "${KEY}" "DisplayName" "Groove Pilot"
-  WriteRegStr HKLM "${KEY}" "DisplayVersion" "4.0.0-beta"
+  WriteRegStr HKLM "${KEY}" "DisplayVersion" "5.0.0-beta"
   WriteRegStr HKLM "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   CreateDirectory "$SMPROGRAMS\Groove Pilot"
   CreateShortcut "$SMPROGRAMS\Groove Pilot\Readme.lnk" "$INSTDIR\README.txt"

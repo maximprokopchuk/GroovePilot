@@ -25,9 +25,11 @@ static void encodeProject(const Snapshot& s,MemoryBlock& block){
  }
 }
 static bool decodeProject(Snapshot& out,const void* bytes,int len){
- if(len<=0||len>maxProject)return false;
+ if(!bytes||len<4||len>maxProject)return false;
  Snapshot s;
- int base=std::min(len,int(sizeof(Pattern)));
+ int version;std::memcpy(&version,bytes,4);
+ int base=version==1?sizeof(BaseBeat):version==2?23280:version==3||version==4?oldPatternSize:sizeof(Pattern);
+ if(len<base)return false;
  if(!decodeState(s.beat,bytes,base))return false;
  auto* cur=static_cast<const char*>(bytes)+base;len-=base;
  for(int r=0;r<8;r++)if(s.beat.mix.channel[r].source==7){

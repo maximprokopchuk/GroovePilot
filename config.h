@@ -30,9 +30,9 @@
 #define JucePlugin_Manufacturer "Groove Pilot"
 #define JucePlugin_ManufacturerWebsite ""
 #define JucePlugin_ManufacturerEmail ""
-#define JucePlugin_Version 4.0.0
-#define JucePlugin_VersionString "4.0.0"
-#define JucePlugin_VersionCode 0x40000
+#define JucePlugin_Version 5.0.0
+#define JucePlugin_VersionString "5.0.0"
+#define JucePlugin_VersionCode 0x50000
 #define JucePlugin_Vst3Category "Instrument|Drum"
 #define JucePlugin_VSTUniqueID JucePlugin_PluginCode
 #define JUCE_MODULE_AVAILABLE_juce_audio_utils 1

@@ -49,7 +49,7 @@ static int v3suite(){
  }
  CHECK_GP(count==376);
  Pattern old;old.kit=2;old.version=2;old.select(8);old.arrange();Snapshot verify;
- CHECK_GP(decodeProject(verify,&old,23280)&&verify.beat.kit==2&&verify.beat.version==4&&verify.beat.count==9);
+ CHECK_GP(decodeProject(verify,&old,23280)&&verify.beat.kit==2&&verify.beat.version==5&&verify.beat.count==9);
  CHECK_GP(verify.beat.mix.direct==100&&verify.beat.mix.room==0);
  auto pattern=performance(3,0);
  p.prepareToPlay(48000,512);p.write(pattern);

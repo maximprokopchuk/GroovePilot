@@ -49,13 +49,15 @@ struct Part {
  int label=1,bars=4,level=100,fill=0;
 };
 #include "mixstate.h"
+#include "performance.h"
 struct Pattern:Clip {
  int count=0,song=0;
  int mapping[8]={36,38,42,46,51,49,48,41};
  int mapped(int note)const{for(int r=0;r<8;r++)if(mapping[r]==note)return r;return -1;}
  Part parts[maxParts];
  Mix mix;
- Pattern(){version=4;kit=3;}
+ Performance player;
+ Pattern(){version=5;kit=3;}
  int bars()const{
   if(!song||!count)return 4;
   int b=0;for(int i=0;i<count;i++)b+=parts[i].bars;return b;
@@ -70,7 +72,7 @@ struct Pattern:Clip {
  void recall(int index){
   int speed=bpm,sync=autoSync,mute=muted,bank=kit;
   static_cast<Clip&>(*this)=parts[index].clip;
-  version=4;bpm=speed;autoSync=sync;muted=mute;kit=bank;song=0;
+  version=5;bpm=speed;autoSync=sync;muted=mute;kit=bank;song=0;
  }
  void append(int label){
   if(count>=maxParts)return;
@@ -107,29 +109,31 @@ inline bool validClip(const Clip& c){
  for(auto v:c.riff)if(v>127)return false;
  return true;
 }
+constexpr int oldPatternSize=23560;
+static_assert(sizeof(Pattern)==oldPatternSize+sizeof(Performance));
 inline bool decodeState(Pattern& dest,const void* bytes,int len){
+ if(!bytes||len<4)return false;
+ int version;std::memcpy(&version,bytes,4);
  Pattern a;
- if(len==sizeof(BaseBeat)){
-  BaseBeat old;std::memcpy(&old,bytes,len);if(old.version!=1)return false;
-  if(unsigned(old.kit)>2)return false;
-  static_cast<BaseBeat&>(a)=old;a.version=4;a.mix.legacy();
- }else if(len==23280){
-  static_assert(sizeof(Pattern)-sizeof(Mix)==23280);
+ if((version==1&&len==sizeof(BaseBeat))||(version==2&&len==23280)){
   std::memcpy(&a,bytes,len);
-  if(a.version!=2||unsigned(a.kit)>2)return false;
-  a.version=4;a.mix.legacy();
- }else if(len==sizeof(Pattern))std::memcpy(&a,bytes,len);
+  if(unsigned(a.kit)>2)return false;
+  a.mix.legacy();
+ }else if((version==3||version==4)&&len==oldPatternSize){
+  std::memcpy(&a,bytes,len);
+  if(version==3&&(a.kit>5||a.id>=originals))return false;
+ }else if(version==5&&len==sizeof(Pattern))std::memcpy(&a,bytes,len);
  else return false;
- if(a.version==3&&a.kit<=5&&a.id<originals)a.version=4;
- if(a.version!=4||!a.mix.valid()||unsigned(a.count)>maxParts||unsigned(a.song)>1||(a.song&&!a.count)||!validClip(a))return false;
+ a.version=5;
+ if(!a.player.valid()||!a.mix.valid()||unsigned(a.count)>maxParts||unsigned(a.song)>1||(a.song&&!a.count)||!validClip(a))return false;
  for(const auto& part:a.parts)if(unsigned(part.label)>=10||part.bars<1||part.bars>32||
  unsigned(part.level)>150||unsigned(part.fill)>1||!validClip(part.clip))return false;
  for(int i=0;i<8;i++)if(unsigned(a.mapping[i])>127||a.mapped(a.mapping[i])!=i)return false;
  dest=a;return true;
 }
-struct Strike {int tick,row,velocity;};
+struct Strike {int tick,row,velocity,note,offset=0;bool ghost=false;};
 struct BarPlan {
- std::array<Strike,128> hits;
+ std::array<Strike,144> hits;
  int size=0,section=-1,local=0,steps=16,bank=0;
  void build(const Pattern& a,int bar,double bpm){
   local=bar;section=a.locate(local);
@@ -149,15 +153,21 @@ struct BarPlan {
      else if(r!=0)vel=0;
     }
     if(part)vel=std::min(127,vel*part->level/100);
-    if(vel)hits[size++]={t,r,vel};
+    if(vel)hits[size++]={t,r,vel,a.mapping[r]};
    }
   }
+  sortHits();
+  if(c.human)limitLimbs(bpm);
+  if(a.player.enabled)perform(a,c,bar,bpm);
+ }
+ void sortHits(){
   std::sort(hits.begin(),hits.begin()+size,[](auto x,auto y){
    if(x.tick!=y.tick)return x.tick<y.tick;
    if(x.velocity!=y.velocity)return x.velocity>y.velocity;
    return x.row<y.row;
   });
-  if(!c.human)return;
+ }
+ void limitLimbs(double bpm){
   // A kick uses a foot. Other notes occupy one hand each.
   int last[2]={-10000,-10000},prev[2]={1,2},hat=-10000,kick=-10000,used=0;
   for(int i=0;i<size;i++){
@@ -177,5 +187,69 @@ struct BarPlan {
    hits[used++]=h;
   }
   size=used;
+ }
+ // The same deterministic performance is rendered for audition, host MIDI
+ // and file export. Keep the 24-tick note-off inside its original bar.
+ void perform(const Pattern& a,const Clip& c,int bar,double bpm){
+  using P=Performance;
+  const auto& player=a.player;
+  const int* v=player.amount;
+  const unsigned take=hash32(player.seed*11939u+bar*7919u+c.seed*11u+c.id);
+  auto noise=[](unsigned n){return (int(hash32(n)%2001)-1000)/1000.;};
+  const double ticks=bpm*.008; // ticks per millisecond at 480 PPQ
+  int prev[8];std::fill_n(prev,8,-10000);
+  for(int i=0;i<size;i++){
+   auto& h=hits[i];int r=h.row,t=h.tick;
+   if(c.locks>>r&1)continue;
+   const int beat=(t+60)/480;
+   const bool strong=std::abs(t-beat*480)<=36;
+   const bool brass=r>=2&&r<=5;
+   unsigned key=take+t*313u+r*3719u;
+   double pocket=r==1?v[P::snare]:brass?v[P::cymbals]:0;
+   // Small common motion per beat plus independent strokes. Anchor the
+   // first kick and limit displacement at very fast host tempos.
+   double jitter=.45*noise(take+beat)+.55*noise(key);
+   int shift=std::clamp(int(std::round(ticks*(pocket+v[P::time]*jitter*(r==0?.45:1.)))),-30,30);
+   int lower=std::max(0,prev[r]+26);
+   h.tick=std::clamp(t+(r==0&&t==0?0:shift),lower,1896);
+   h.offset=h.tick-t;
+   double gap=(h.tick-prev[r])/ticks;
+   prev[r]=h.tick;
+   double contour=brass?(strong?6:-11):strong?3:-3;
+   if(h.velocity<64)contour=-4;
+   double recovery=std::clamp((155.-gap)/95.,0.,1.);
+   h.velocity=std::clamp(h.velocity+int(std::round((contour+noise(key+1)*6)*v[P::touch]*.01
+          -recovery*v[P::rebound]*.16)),1,127);
+   const auto& channel=a.mix.channel[r];
+   int kit=sourceKit(channel.source,a.kit);
+   if(!player.articulate||channel.articulation||kit<3||kit==11||a.mapping[r]!=notes[r])continue;
+   int alt=-1;
+   if(r==1&&strong&&h.velocity>=117&&kit==4)alt=40;
+   if(r==4&&strong&&h.velocity>=96&&kit!=5&&(beat+bar)%2==0)alt=53;
+   if(r==5&&((bar+beat)&1))alt=57;
+   if(alt>=0&&a.mapped(alt)<0)h.note=alt;
+  }
+  // A light lead-in uses an empty subdivision before a real backbeat.
+  // Never create a snare in a silent row and never displace another stroke.
+  const int primary=size;
+  if(v[P::ghosts]&&!(c.locks&2)&&!c.pulses[1]){
+   for(int i=0;i<primary;i++){
+    auto h=hits[i];
+    if(h.row!=1||h.velocity<80)continue;
+    unsigned key=hash32(take+293u*i);
+    if(int(key%100)>=v[P::ghosts])continue;
+    int pos=h.tick-1920/steps;
+    if(pos<26||pos<ticks*75)continue;
+    int hands=0;bool free=true;
+    for(int j=0;j<size;j++){
+     auto other=hits[j];if(!other.row)continue;
+     int distance=std::abs(other.tick-pos);
+     if(other.row==1&&distance<std::max(32.,ticks*75.))free=false;
+     if(c.human&&distance<ticks*105.)hands++;
+    }
+    if(free&&hands<2)hits[size++]={pos,1,h.velocity*(25+int(key/100%12))/100,a.mapping[1],h.offset,true};
+   }
+  }
+  sortHits();
  }
 };

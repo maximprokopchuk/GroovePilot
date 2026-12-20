@@ -5,7 +5,7 @@
   const char* tabs[]={"Groove","Studio","Song","Mixer","Library"};
   for(int j=0;j<5;j++)button(g,tabs[j],16+j*112,65,106,j==4?gold:mint,page==j);
   button(g,"Open",579,65,63,white);button(g,"Save",648,65,60,white);
-  button(g,a.human?"Player on":"Player off",714,65,95,gold,a.human);
+  button(g,"Drummer",714,65,95,lilac,page==5);
   if(a.song)dragButton(g,"Drag MIDI song",820,282);
   else {dragButton(g,"Drag MIDI  Bar "+String(bar+1),820,134);dragButton(g,"Drag MIDI  4 bars",960,142);}
   if(!proc.bank->has(a.kit))text(g,"Bank missing",235,46,206,18,gold,12,true);
@@ -53,7 +53,7 @@
    for(int k=0;k<plan.size;k++)if(plan.hits[k].row==r)
     rect(g,752+plan.hits[k].tick*320/1920,y+9,6,14,accent(r),2);
   }
-  left(g,status.isEmpty()?"Player limits hands and kick speed. Shift-click +/- for steps of four.":status,34,707,800);
+  left(g,status.isEmpty()?"Drummer has limb limits. Shift-click +/- for steps of four.":status,34,707,800);
   button(g,"Reset GM",930,704,147,white);
  }
  void songView(Graphics& g){
@@ -105,7 +105,7 @@
   left(g,"Undo restores the last edit.",858,689,229);
  }
  void setPage(int value){
-  page=value;if(page!=3)a.song=page==2&&a.count;
+  page=value;if(page!=3&&page!=5)a.song=page==2&&a.count;
   if(page==4)filterLibrary();
   if(page!=0)velRow=-1;
   syncFields();commit();
@@ -138,11 +138,8 @@
  void navClick(int x){
   if(x>=16&&x<576)setPage((x-16)/112);
   else if(x>=579&&x<708)chooseFile(x<648?2:3);
-  else if(x>=714&&x<809){
-   remember();a.human=!a.human;
-   for(int j=0;j<a.count;j++)a.parts[j].clip.human=a.human;
-   commit();
-  }else if(x>=820){
+  else if(x>=714&&x<809)setPage(5);
+  else if(x>=820){
    dragBar=a.song||x>=960?-1:bar;dragged=true;
   }
  }

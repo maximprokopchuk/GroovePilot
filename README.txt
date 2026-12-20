@@ -1,13 +1,26 @@
-GROOVE PILOT 4.0   /   Beta 1
+GROOVE PILOT 5.0   /   Beta 1
 
-Library offers 3,600 new four-bar patterns. Search by name and filter by
+Open Drummer. Select Rock, Metal, Blues or Session and press Space.
+Compare A Original with B Live. New take changes the performance without
+rewriting your grid. Positive offsets play later. Right-click a slider to
+reset it. Ambience is an extra simulated room. Room in Mixer is recorded.
+Older projects start in A. Save a copy before upgrading an old session.
+
+Открой Drummer, выбери Rock, Metal, Blues или Session и нажми пробел.
+Сравни A Original и B Live. New take меняет исполнение, сохраняя сетку.
+Положительный сдвиг ставит удар чуть позже. Правая кнопка сбрасывает
+регулятор. Ambience добавляет акустику, Room в Mixer меняет уровень
+записанных микрофонов. Старые проекты открываются в режиме A.
+Перед сохранением в версии 5 сделай копию проекта.
+
+Library offers 3,600 four-bar patterns. Search by name and filter by
 style, feel, pulse or part. Click the star to save a favourite. Click the
 triangle to play. Space pauses or resumes local playback with editor focus.
 In Groove drag notes vertically or right-click for exact velocity (1–127).
 Drag MIDI Bar N sends the displayed bar to the DAW. Drag MIDI 4 bars sends the full
 loop. Click either handle to save MIDI. The Song handle exports all parts.
 
-В Library есть 3600 новых партий. Выбери стиль и пульсацию, нажми
+В Library есть 3600 партий. Выбери стиль и пульсацию, нажми
 треугольник для прослушивания. Пробел ставит локальный плеер на паузу
 и продолжает с той же позиции. В Groove потяни удар вверх или вниз.
 Нажми правой кнопкой и введи velocity от 1 до 127. Для переноса в DAW
@@ -28,7 +41,7 @@ sounds use Direct only. MIDI only silences the entire audio engine.
 Studio > Load WAV uses the first four bars of a guitar or bass recording
 to drive the kick. Set BPM and grid first. Start the audio on beat one.
 Save writes a .gpilot session with active imported one-shots. Back up
-older projects before saving in v4. MIDI export carries notes only.
+older projects before saving in v5. MIDI export carries notes only.
 
 Установи сборку для своей системы и обнови список плагинов в DAW.
 При первом запуске загрузка банков занимает несколько секунд.

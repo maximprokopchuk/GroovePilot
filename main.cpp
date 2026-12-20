@@ -8,6 +8,7 @@ static int rowOf(int note){
  switch(note){case 35:return 0;case 40:case 37:return 1;case 44:return 2;case 53:return 4;case 52:case 57:return 5;case 50:return 6;case 47:case 43:case 45:return 7;}return -1;
 }
 #include "miditools.h"
+#include "ambience.h"
 class Pilot:public AudioProcessor {
 public:
  std::atomic<int> currentPart{-1},currentBar{0};
@@ -21,7 +22,7 @@ public:
  double phase=0,sr=44100;bool playing=false;
  MidiBuffer output;
  Pilot():AudioProcessor(BusesProperties().withOutput("Out",AudioChannelSet::stereo(),true)){
-  state.select(originals);p=state;
+  state.select(originals);state.player.set(0);p=state;
  }
  Pattern read(){SpinLock::ScopedLockType lock(guard);return state;}
  void write(const Pattern& a){SpinLock::ScopedLockType lock(guard);state=a;++generation;}
@@ -40,7 +41,7 @@ public:
  }
  bool hasEditor()const override{return true;}
  AudioProcessorEditor* createEditor()override;
- void prepareToPlay(double rate,int block)override{sr=rate;phase=0;playing=false;output.ensureSize(4096+block);resetAudio();pedal=0;for(int& x:off)x=0;}
+ void prepareToPlay(double rate,int block)override{sr=rate;phase=0;cached=-1;playing=false;output.ensureSize(4096+block);resetAudio();pedal=0;for(int& x:off)x=0;}
  void releaseResources()override{}
  void processBlock(AudioBuffer<float>& audio,MidiBuffer& midi)override{
   ScopedNoDenormals no;
@@ -62,7 +63,7 @@ public:
   if(host.exchange(synced)&&!synced){run=false;paused=false;}
   bool active=synced||run.load();tempo=int(bpm+.5);
   if(!active&&!paused){phase=0;step=-1;}
-  if(playing&&!active)for(auto& v:voices)v={};
+  if(playing&&!active){for(auto& v:voices)v={};ambience.clear();}
   playing=active;
   int len=audio.getNumSamples();double delta=bpm*8/sr;
   auto it=midi.begin();
@@ -82,10 +83,10 @@ public:
      auto h=plan.hits[j];double t=b*1920.+h.tick-phase;
      if(t< -1e-6||t>=len*delta-1e-6)continue;
      int i=std::max(0,int(t/delta+1e-6)),r=h.row;
-     output.addEvent(MidiMessage::noteOn(10,p.mapping[r],(uint8)h.velocity),i);
+     output.addEvent(MidiMessage::noteOn(10,h.note,(uint8)h.velocity),i);
      int end=i+std::max(1,int(24/delta));
-     if(end<len)output.addEvent(MidiMessage::noteOff(10,p.mapping[r]),end);
-     else{off[r]=end-len+1;offPitch[r]=p.mapping[r];}
+     if(end<len)output.addEvent(MidiMessage::noteOff(10,h.note),end);
+     else{off[r]=end-len+1;offPitch[r]=h.note;}
     }
    }
    phase=fmod(phase+len*delta,duration);
@@ -96,7 +97,17 @@ public:
     while(cur!=end&&(*cur).samplePosition<=i){
      auto e=*cur;++cur;if(e.numBytes!=3)continue;
      int kind=e.data[0]&240,note=e.data[1],vel=e.data[2];
-     if(kind==176&&note==4){hatCC=vel;if(vel>95)chokeHat();}
+     if(kind==176&&note==4){
+      if(p.player.enabled&&vel>hatCC&&vel>=40){
+       // Progressive closure. A hard closure stops the wash sooner.
+       chokeHat(float(std::exp(-1/(sr*(.005+.082*(127-vel)/87.)))));
+      }else if(vel>95)chokeHat();
+      hatCC=vel;
+     }
+     if(kind==160&&vel&&p.player.enabled){
+      int row=p.mapped(note);if(row<0)row=rowOf(note);
+      if(row==4||row==5)for(auto& v:voices)if(v.row==row&&v.gain)v.fall=std::min(v.fall,choke);
+     }
      if(kind==176&&(note==120||note==123))for(auto& v:voices)v.fall=choke;
      if(kind!=144||!vel)continue;
      int r=p.mapped(note),art=-1;
