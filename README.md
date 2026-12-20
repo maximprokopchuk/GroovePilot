@@ -1,44 +1,73 @@
-# Groove Pilot 5 · Beta 1
+# Groove Pilot 6 · Beta 1
 
-**English** · [Русский](README.ru.md) · [Release notes](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v5.0.0-beta.1)
+**English** · [Русский](README.ru.md) · [Release notes](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.0-beta.1)
 
-Use **Drummer** to place a snare behind the beat, keep fast kicks tight or soften a shuffle with ghost notes. Switch between the original and the live take while the loop plays. Includes the 12 kits and 3,636 grooves from v4.
+Play a real drummer’s four-bar loop, adjust a hi-hat with a pedal and mix individual drum and microphone tracks in your DAW. Version 6 adds **343 Live MIDI performances**, optional high-detail DRS and Crocell recordings, and **13 stereo sends** alongside the main mix.
 
-![Drummer with the Rock preset](Drummer.png)
+![Microphone layers and DAW outputs](Mics.png)
 
 ## Downloads
 
-Sign in with access to this private repository. All kits and grooves are included in each installer. The MIDI ZIP is for use in other instruments and DAWs.
+Sign in to GitHub with access to this private repository. Every installer contains the compact sounds for 12 kit choices and all 3,979 grooves. The two optional Deep archives are hosted by DrumGizmo.
 
 | Platform or file | Download | Contents |
 |---|---|---|
-| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/GroovePilot-5.0-beta-universal.pkg) | Standalone · AU · VST3 |
-| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/GroovePilot-5.0-beta-win64.exe) | Standalone · VST3 |
-| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/groove-pilot_5.0.0~beta1_amd64.deb) | Standalone · VST3 |
-| MIDI · 3,600 grooves | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/GroovePilot-5-MIDI.zip) | 1,200 each for rock, metal and blues |
-| A/B · 51 s | [MP3](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/GroovePilot-5-AB.mp3) | Rock, metal and blues, each with Original then Live |
-| A/B · 48 kHz | [FLAC](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/GroovePilot-5-AB.flac) | Same loudness-matched comparison in FLAC |
-| Examples | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/GroovePilot-5-examples.zip) | Six A/B projects with MIDI, a riff and Audio Follow |
-| Checksums | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/raw/27df112d4def6b6ecd3a1a4c86ad865b44398b4b/SHA256SUMS.txt) | Verify all seven files |
+| macOS 12+ · Intel & Apple Silicon | [PKG](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6.0-beta-universal.pkg) | Standalone · AU · VST3 |
+| Windows 10/11 · x64 | [EXE](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6.0-beta-win64.exe) | Standalone · VST3 |
+| Debian 13 · amd64 | [DEB](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/groove-pilot_6.0.0~beta1_amd64.deb) | Standalone · VST3 |
+| MIDI · 3,979 grooves | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-MIDI.zip) | 343 live, 3,600 programmed, 36 originals |
+| A/B · 51 s | [MP3](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-AB.mp3) | Rock, metal and blues, Compact then Deep |
+| A/B · 48 kHz | [FLAC](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-AB.flac) | Same loudness-matched comparison in FLAC |
+| Examples | [ZIP](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/GroovePilot-6-examples.zip) | Six A/B projects with MIDI, a riff and Audio Follow |
+| Checksums | [SHA-256](https://github.com/maximprokopchuk/GroovePilot/raw/71b031405f8c1f284581e6814bb7acff65587cb1/SHA256SUMS.txt) | Verify all seven files |
+| DRSKit 2.1 | [ZIP · 2.80 GB](https://drumgizmo.org/kits/DRSKit/DRSKit2_1.zip) | Optional · Rock and Brushes |
+| CrocellKit 1.1 | [ZIP · 5.65 GB](https://drumgizmo.org/kits/CrocellKit/CrocellKit1_1.zip) | Optional · Metal |
 
-[All files](https://github.com/maximprokopchuk/GroovePilot/tree/27df112d4def6b6ecd3a1a4c86ad865b44398b4b) · [Version 4](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v4.0.0-beta.1)
+[All files](https://github.com/maximprokopchuk/GroovePilot/tree/71b031405f8c1f284581e6814bb7acff65587cb1) · [Version 5](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v5.0.0-beta.1)
 
-**Before updating** back up your projects. V5 replaces the existing instrument and reads earlier sessions. Older versions cannot open files saved by v5. The Windows and macOS installers are unsigned by a commercial publisher.
+**Before updating** back up your projects. V6 replaces the existing instrument and reads earlier sessions. Older versions cannot open files saved by v6. The Windows and macOS installers are unsigned by a commercial publisher.
 
-## Hear the difference
+## Compare Compact and Deep
 
-In the MP3 and FLAC, every pair uses the same four-bar source, tempo, kit and mixer settings. A is the original engine. B adds the selected Drummer preset. Each excerpt ends in a short fade. We used a fixed gain per excerpt to match loudness to −20 LUFS. The examples ZIP contains both projects and MIDI files for each pair.
+Each pair uses identical exported MIDI, kit, tempo and mixer settings. The second pass enables the Deep recordings, bleed at 26%, snare wires at 34% and the pedal engine with 8% opening. Both versions have short fades and a fixed gain per excerpt for −20 LUFS. The examples ZIP includes the projects and MIDI.
 
-| Preset | Original → Live | What to listen for |
+| Kit | Compact → Deep | Performance |
 |---|---|---|
-| Rock · DRS Rock · 108 BPM | 0:00 → 0:09.9 | The snare sits a little behind the hats. |
-| Metal · Crocell · 160 BPM | 0:19.8 → 0:26.8 | Kicks alternate feet. Compare attack variation and ride accents. |
-| Blues · DRS Brushes · 126 BPM | 0:33.8 → 0:42.4 | Light snare pickups lead into the backbeat. |
+| DRS Rock | 0:00 → 0:09 | Rock Live 82 · 120 BPM |
+| Crocell Metal | 0:18 → 0:25 | Power Metal 01 · 160 BPM |
+| DRS Brushes | 0:32 → 0:41.6 | Blues Live 02 · 112 BPM |
+
+## Live MIDI
+
+![Live performances in the Library](Played.png)
+
+Select **Library → Live MIDI**. To hear the recorded tempo, select **Free** and **Use BPM** before picking a performance. Filter by style, drummer, pulse or search. The 343 four-bar excerpts cover ten players and 18 styles including 129 rock grooves and three blues shuffles. The source has no dedicated metal category. Use the programmed Metal collection for double-kick patterns.
+
+Selection starts in **Drummer → A Original → As played**. The first stroke starts at zero. Relative onsets and velocities are preserved at 480 PPQ. **On grid** snaps to the editor grid. A single cell can hold multiple strokes. Editing the velocity scales them together, and deleting the cell removes them. Some articulations use extra MIDI pitches. Changing pulse or feel can re-grid the part. **B Live** applies extra performance processing.
+
+## Add Deep sounds
+
+1. Open **Mics → Get ZIP** or use the links above. Extract the entire archive onto a local drive. Keep the original file names. The compact library works without either download.
+2. Select **Link folder** and choose the extracted **DRSKit** or **CrocellKit** directory, or its parent. Wait for **Deep on** before rendering. The interface falls back to the compact bank during loading or if files are unavailable. Re-link missing folders on each new computer.
+3. Choose **Rock**, **Brushes** or **Metal**. Toggle **Deep on** to compare with the compact samples. The path is remembered on the computer. The project saves the switches, without embedding the external WAV files. Both banks together add about 1.26 GB of sample data in shared RAM.
+4. **Bleed** mixes other close mics. **Snare wires** adds the snare-bottom signal captured during strikes on other instruments. Compact kits use short DRS microphone layers triggered with each row. Deep uses the synchronized channels of the actual take.
+
+Deep reads a selection of 765 original multichannel files, about 5.07 GB of WAVs. DRS provides 352 takes for sticks and brushes. Crocell provides 413, including 98 snare takes and 49 right and 51 left kick hits. Velocity selects a moving group of neighbouring takes. Up to 12 are eligible with Vary takes. The number of available recordings depends on the drum. The original 13 or 15 microphone channels are mixed to seven channels per take in memory.
+
+**CC4 pedal** blends adjacent recorded positions on the closed-hat row. Try **Opening** with no controller connected. Incoming CC4 takes precedence, with 0 open and 127 closed. Deep Crocell includes tight, loose, half-open and open positions. DRS Rock also uses a shank hit. Other kits offer fewer positions. Turn CC4 pedal off to restore the earlier stepped behaviour.
+
+## Separate DAW outputs
+
+Enable extra stereo outputs for the instrument in the DAW. Active sends light up in Mics. Outputs 1–8 after the main mix carry the eight direct rows. Sends 9–13 carry Overheads, Room, Bleed, Snare wires and Ambience. They follow channel settings and bypass master drive, gain and compression. **Mix + stems** keeps the main output active. Use **Stems only** to avoid doubling when summing all the sends. With no sends connected, the main stereo mix stays active. **MIDI only** mutes all audio. Host support varies.
+
+## Drummer
+
+![Drummer and performance controls](Drummer.png)
 
 1. Open a groove, press **Space**, then open **Drummer**. Try **Rock**, **Metal**, **Blues** or **Session**. Selecting a preset enables **B Live**. **A Original** bypasses Drummer. Existing v1–v4 projects start on A. New sessions start with Rock.
 2. **Snare offset** and **Hats & cymbals** move strokes up to 24 ms earlier or later. **Timing spread** adds up to 15 ms of shared beat motion and independent stroke variation. Timing is rounded to MIDI ticks and limited at bar edges and high tempos. The first kick on beat one stays anchored.
 3. **Accents** shapes strong and weak beats. **Ghost notes** controls the chance of a quiet pickup before a snare accent. **Rebound** softens fast repeats and damps earlier drum tails. Lock a row in Groove to preserve its written timing and velocities. Use A to export the original edit.
-4. **Vary takes** chooses neighbouring recorded hits in the nine studio and session kits. **Auto accents** can add ride bell (53), right crash (57) or Crocell rimshot (40) where both kit and map permit. Turn it off for strict eight-note output. **Limb limits** applies to A and B. An incoming MIDI controller keeps its timing. In B, CC4 changes hi-hat damping and polyphonic aftertouch chokes the ride or crash.
+4. **Vary takes** chooses neighbouring recorded hits in the nine studio and session kits. **Auto accents** can add ride bell (53), right crash (57) or Crocell rimshot (40) where both kit and map permit. Programmed grooves use eight mapped pitches when this is off. **Limb limits** applies to A and B. An incoming MIDI controller keeps its timing. In B, CC4 changes hi-hat damping and polyphonic aftertouch chokes the ride or crash.
 5. **Ambience** adds a simulated stereo room. **Decay** adjusts the tail from 0.15 to 1.60 seconds. Start low on multi-mic kits and try more on mono AVL kits. The recorded room is controlled separately in Mixer.
 6. **New take** changes timing, dynamics and take selection without rewriting the grid. Right-click a slider to restore the preset value. The choice is saved with the project. Playback and MIDI export use the same timing, velocities, additional hits and pitches at the same BPM. MIDI omits audio effects and sample choices. Drummer applies to the whole project.
 
@@ -46,7 +75,7 @@ In the MP3 and FLAC, every pair uses the same four-bar source, tempo, kit and mi
 
 ![Groove browser filtered to Power Metal](Library.png)
 
-Open **Library**. The 3,600 parts cover 12 substyles per genre, 100 grooves each. The 36 original grooves are also available under **All**. The MIDI collection is composed from programmed rhythmic templates. Each four-bar phrase has a distinct kick and snare grid, ignoring tempo, dynamics and microtiming.
+Open **Library**. The 3,600 parts cover 12 substyles per genre, 100 grooves each. The 36 original grooves are also available under **All**. These 3,600 grooves use programmed rhythmic templates. Each four-bar phrase has a distinct kick and snare grid, ignoring tempo, dynamics and microtiming.
 
 1. Choose Rock, Metal or Blues. Narrow by style, pulse, feel, song part or search. The star saves a local favourite. **Reset** clears filters.
 2. Click the triangle to play. Scroll by wheel or trackpad, drag the scrollbar or use the arrow keys to select a nearby groove. **Use kit** and **Use BPM** load the suggested sound and tempo. Leave them off to compare grooves with your own setup.
@@ -75,7 +104,7 @@ Muldjord has 104 multi-mic takes including two kick drums. The five AVL kits sup
 - **Hit** chooses articulations such as ride bell, pedal hi-hat and alternate crash. Crocell also has a china. Drag Level, Pan, Tune (±12 semitones) or Decay. Right-click a slider to reset. **M** mutes and **S** solos the audio channel. MIDI stays active.
 - **Direct**, **Overheads** and **Room** blend the recorded mics. Crashes use the nearest overhead for Direct. Classic sounds and custom WAVs use Direct alone. Compression and Drive affect the stereo mix. Master sets output gain.
 - DRS Rock and DRS Brushes come from DRSKit 2.1. Crocell Metal uses CrocellKit 1.1. The stick snares have eight velocity bands with three takes each. Brushes have six bands with three takes each. Crocell alternates left and right pedal recordings. Open hats fade when closed. Some auxiliary brush hits use DRS stick recordings.
-- Live MIDI supports notes 37, 40, 44, 47, 52, 53 and 57 for extra hits. CC4 controls note 42 from open through half-open to closed. Explicit row mappings take priority. With Auto accents off, MIDI export uses the eight mapped pitches. Mixer articulation overrides affect internal playback.
+- Live MIDI supports notes 37, 40, 44, 47, 52, 53 and 57 for extra hits. CC4 controls note 42 from open through half-open to closed. Explicit row mappings take priority. With Auto accents off, programmed grooves use the eight mapped pitches. Mixer articulation overrides affect internal playback.
 
 ## Audio Follow
 
@@ -120,7 +149,7 @@ Close the DAW before installation and rescan instruments afterward.
 **Debian.** From your download directory, run
 
 ```bash
-sudo apt install ./groove-pilot_5.0.0~beta1_amd64.deb
+sudo apt install ./groove-pilot_6.0.0~beta1_amd64.deb
 groove-pilot
 ```
 
@@ -143,8 +172,12 @@ For a manual build keep `sound/Live.gpb`, `sound/Tama.gpb`, `sound/Sessions.gpb`
 
 ## Tests and licenses
 
+[Version 6 tests](v6tests.h) re-read all Live MIDI exports, verify 24,860 note onsets and velocities, test bus isolation, state migration, pedal control and optionally load both banks. Set GP_KITS to the directory containing drskit_data and crocellkit_data to run the expansion checks. The packaged Linux VST3 was also tested with all 14 stereo buses enabled.
+
+The Live MIDI excerpts adapt the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) by Google Magenta, 2019, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [individual credits and offsets](catalogue/performances.csv), [generation script](catalogue/performances.py) and [sound credits](sound/NOTICE.txt). The v6 audio comparisons use DRSKit and CrocellKit and are shared under CC BY 4.0.
 
 [Version 4 tests](v4tests.h) re-read every exported groove, compare 12 single-bar exports with playback, test transport, velocity and scrolling, exercise the six banks introduced in v4 and render their demo. [Catalogue audit](catalogue/audit.cpp) ignores timing offsets, velocity and tempo. Regenerate the catalogue using `python catalogue/compose.py`. The library is compiled into the instrument.
+
 [Version 5 tests](v5tests.h) check 14,544 bar plans, timing, note separation, sample alternation, room decay, legacy projects with WAVs and the six A/B renders against their exported MIDI. They also check individual bar exports for a 56-bar song, CC4 damping and cymbal choking.
 
 **Drum samples provided by DrumGizmo.org**. MuldjordKit by Lars Muldjord is adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use the preceding credit in album notes. AVL Drumkits by Glen MacArthur, with Robin Gareus on Black Pearl and Red Zeppelin, and the five AVL demo performances use [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Check attribution and share-alike requirements before publishing adaptations. [Detailed credits](sound/NOTICE.txt).
