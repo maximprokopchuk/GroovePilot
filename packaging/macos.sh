@@ -11,7 +11,7 @@ stage() {
   mkdir -p "$dir"
   ditto "$src" "$dir/Groove Pilot.$2"
   local bundle="$dir/Groove Pilot.$2"
-  lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/Groove Pilot"
+  lipo "$bundle/Contents/MacOS/Groove Pilot" -verify_arch arm64 x86_64
   codesign --force --sign - --timestamp=none "$bundle"
   codesign --verify --strict "$bundle"
 }
