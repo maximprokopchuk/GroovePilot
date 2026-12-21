@@ -1,0 +1,65 @@
+name: Stage verified files for v6.0.2
+on:
+  push:
+    branches: ['release/stage-v6.0.2']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    if: github.repository == 'maximprokopchuk/GroovePilot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the exact main builds and attach to the empty draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: maximprokopchuk/GroovePilot
+          TAG: v6.0.2
+          SOURCE: 0a5faaee7aff78483e05f619d5678823a27c6a4b
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          mkdir files
+          test "$(gh api repos/$GH_REPO/branches/main --jq .commit.sha)" = "$SOURCE"
+          gh api repos/$GH_REPO/actions/runs/50828241264 | jq -e --arg sha "$SOURCE" --arg repo "$GH_REPO" '.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo and .conclusion == "success" and .path == ".github/workflows/macos.yml"'
+          gh run download 50828241264 -n GroovePilot-macOS -D mac
+          gh api repos/$GH_REPO/actions/runs/50828242677 | jq -e --arg sha "$SOURCE" --arg repo "$GH_REPO" '.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo and .conclusion == "success" and .path == ".github/workflows/linux.yml"'
+          gh run download 50828242677 -n GroovePilot-Linux -D linux
+          gh api repos/$GH_REPO/actions/runs/50828241362 | jq -e --arg sha "$SOURCE" --arg repo "$GH_REPO" '.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo and .conclusion == "success" and .path == ".github/workflows/windows.yml"'
+          gh run download 50828241362 -n GroovePilot-Windows -D win
+          cp mac/*.pkg linux/*.deb win/dist/GroovePilot-*-win64.exe files/
+          gh release download v6.0.1 -p GroovePilot-6.0.1-AB.flac -O files/GroovePilot-6.0.2-AB.flac
+          echo 'e2dfd94620302ae16e6d400640a665ea8598c11c8eda532b9e876ff18c2189c2  files/GroovePilot-6.0.2-AB.flac' | sha256sum --strict -c -
+          gh release download v6.0.1 -p GroovePilot-6.0.1-AB.mp3 -O files/GroovePilot-6.0.2-AB.mp3
+          echo 'aa266e6c865455c30acf5559f04d8af2e4836379c3b20ce39368e0135cd553f2  files/GroovePilot-6.0.2-AB.mp3' | sha256sum --strict -c -
+          gh release download v6.0.1 -p GroovePilot-6.0.1-examples.zip -O files/GroovePilot-6.0.2-examples.zip
+          echo '355d283d5ffc93eecab9d7aca7ab4eaa103f9635ac41fe2359c89ca74ba8481e  files/GroovePilot-6.0.2-examples.zip' | sha256sum --strict -c -
+          gh release download v6.0.1 -p GroovePilot-6.0.1-Live-MIDI.zip -O files/GroovePilot-6.0.2-Live-MIDI.zip
+          echo '3d6dbfc260e548367945521bce8a554986c26ffd4b6cf0fbed957d79baa9fd8c  files/GroovePilot-6.0.2-Live-MIDI.zip' | sha256sum --strict -c -
+          gh release download v6.0.1 -p GroovePilot-6.0.1-MIDI.zip -O files/GroovePilot-6.0.2-MIDI.zip
+          echo '23211e1c9d71c718d4d9d25804cefc200e9c0a3c2a727ce88976c7c52a726d29  files/GroovePilot-6.0.2-MIDI.zip' | sha256sum --strict -c -
+          cd files
+          test "$(head -c 4 *.pkg)" = xar!
+          test "$(head -c 2 *.exe)" = MZ
+          dpkg-deb --info *.deb
+          dpkg-deb --contents *.deb > ../package-list.txt
+          grep -F ".vst3" ../package-list.txt
+          test -s groove-pilot_6.0.2_amd64.deb
+          test -s GroovePilot-6.0.2-MIDI.zip
+          test -s GroovePilot-6.0.2-AB.mp3
+          test -s GroovePilot-6.0.2-AB.flac
+          test -s GroovePilot-6.0.2-win64.exe
+          test -s GroovePilot-6.0.2-examples.zip
+          test -s GroovePilot-6.0.2-universal.pkg
+          test -s GroovePilot-6.0.2-Live-MIDI.zip
+          for f in *.zip; do if test -f "$f"; then unzip -tq "$f"; fi; done
+          test "$(ls -1 | wc -l)" = 8
+          sha256sum * > SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
+          gh api repos/$GH_REPO/releases/491386069 | jq -e --arg tag "$TAG" --arg sha "$SOURCE" '.tag_name == $tag and .draft and .target_commitish == $sha and (.assets | length == 0)'
+          gh release upload "$TAG" ./*
