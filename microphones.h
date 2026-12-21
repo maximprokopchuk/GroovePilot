@@ -46,14 +46,14 @@
   title(g,"DAW outputs",35,596,202);
   unsigned mask=proc.connected.load();
   int active=0;for(int i=0;i<13;i++)active+=(mask>>i)&1;
-  left(g,String(active)+" of 13 stereo sends active",236,599,311);
+  left(g,String(active)+grooveUI::text(" of 13 stereo sends active"),236,599,311);
   button(g,"Mix + stems",748,594,161,mint,!a.capture.stemsOnly);
   button(g,"Stems only",919,594,161,lilac,a.capture.stemsOnly);
   for(int j=0;j<13;j++){
    int x=35+(j<8?j*132:(j-8)*211),y=j<8?644:684,w=j<8?124:203;
    bool on=mask>>j&1;
    rect(g,x,y,w,32,on?mint:ink);
-   text(g,String(j+1)+"   "+busNames[j],x+1,y,w-2,32,on?ink:faint,14,true);
+   text(g,String(j+1)+"   "+grooveUI::text(busNames[j]),x+1,y,w-2,32,on?ink:faint,14,true);
   }
   left(g,"Enable stereo outputs in your DAW. Stems tap the mix before master processing.",35,727,1045);
   left(g,mask?"Stems only silences the main mix. Keep all required sends enabled.":"Only the main mix is connected. Standalone always plays the stereo mix.",35,754,1045);
@@ -70,7 +70,7 @@
     auto& set=proc.bank->deep[j];
     if(set.ready()){remember();a.capture.packs^=1<<j;commit();return;}
     if(set.progress>0)return;
-    chooser=std::make_unique<FileChooser>(j?"Link CrocellKit":"Link DRSKit",File::getSpecialLocation(File::userMusicDirectory));
+    chooser=std::make_unique<FileChooser>(grooveUI::text(j?"Link CrocellKit":"Link DRSKit"),File::getSpecialLocation(File::userMusicDirectory));
     chooser->launchAsync(FileBrowserComponent::openMode|FileBrowserComponent::canSelectDirectories,
       [self=Component::SafePointer<Panel>(this),j](const FileChooser& fc){
        if(!self||!fc.getResult().isDirectory())return;

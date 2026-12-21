@@ -2,7 +2,7 @@ name: Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [build/v6.0.1]
+    branches: [build/v6.0.2]
 permissions:
   contents: read
 jobs:

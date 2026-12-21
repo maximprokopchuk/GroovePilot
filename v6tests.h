@@ -104,6 +104,18 @@ int v6suite(){
  };
  p.write(project(0));
  auto panel=std::unique_ptr<Panel>(static_cast<Panel*>(p.createEditor()));
+ const auto wasRussian=grooveUI::russian();
+ const auto beforeSwitch=p.read();
+ panel->query.setText("Rock",false);
+ for(bool ru:{false,true}){
+  grooveUI::setRussian(ru,false);panel->showLanguage();
+  CHECK_GP(panel->query.getText()=="Rock");
+  CHECK_GP(grooveUI::text("Mixer")==String::fromUTF8(ru?"Микшер":"Mixer"));
+  CHECK_GP(grooveUI::bars(22)==String::fromUTF8(ru?"22 такта":"22 bars"));
+  CHECK_GP(grooveUI::part("Player 7")==String::fromUTF8(ru?"Музыкант 7":"Player 7"));
+  auto afterSwitch=p.read();CHECK_GP(std::memcmp(&beforeSwitch,&afterSwitch,sizeof beforeSwitch)==0);
+ }
+ panel->query.clear();grooveUI::setRussian(wasRussian,false);panel->showLanguage();
  auto shot=[&](String name){
   auto im=panel->createComponentSnapshot(panel->getLocalBounds());
   FileOutputStream out(dir.getChildFile(name+".png"));out.setPosition(0);out.truncate();PNGImageFormat().writeImageToStream(im,out);

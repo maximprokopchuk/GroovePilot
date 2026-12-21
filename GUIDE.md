@@ -124,7 +124,7 @@ Close the DAW before installation and rescan instruments afterward.
 **Debian.** From your download directory, run
 
 ```bash
-sudo apt install ./groove-pilot_6.0.1_amd64.deb
+sudo apt install ./groove-pilot_6.0.2_amd64.deb
 groove-pilot
 ```
 

@@ -21,7 +21,7 @@
   for(int i=0;i<total;i++)if(stars[i])text<<String(i)<<"\n";
   auto file=starFile();
   if(file.getParentDirectory().createDirectory().failed()||!file.replaceWithText(text))
-   AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Library","Could not save favourites on this computer.");
+   AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,grooveUI::text("Library"),grooveUI::text("Could not save favourites on this computer."));
   if(onlyStars){double old=firstMatch;filterLibrary();moveScroll(true,old);}
   repaint();
  }
@@ -44,7 +44,7 @@
    }
    if(timeFilter>=0&&timeFilter!=g.pulse)continue;
    if(feelFilter>=0&&feelFilter!=g.feel)continue;
-   if(term.isNotEmpty()&&!(String(g.style)+" "+g.name+" "+g.form+" "+kits[g.kit]).containsIgnoreCase(term))continue;
+   if(term.isNotEmpty()&&!(String(g.style)+" "+g.name+" "+g.form+" "+grooveUI::part(g.form)+" "+grooveUI::text(g.style)+" "+kits[g.kit]).containsIgnoreCase(term))continue;
    matches.push_back(i);
   }
   repaint();
@@ -107,8 +107,8 @@
   left(g,"Feel",36,440,208);
   for(int i=0;i<3;i++)button(g,feels[i],36+i*77,467,72,lilac,i==feelFilter);
   left(g,liveOnly?"Drummer":"Song part",36,512,215);
-  if(liveOnly)button(g,partFilter<0?"All players    v":"Player "+String(partFilter+1)+"    v",36,540,226,white);
-  else button(g,partFilter<0?"All parts    v":String(forms[partFilter])+"    v",36,540,226,white);
+  if(liveOnly)button(g,partFilter<0?"All players    v":grooveUI::text("Player ")+String(partFilter+1)+"    v",36,540,226,white);
+  else button(g,partFilter<0?"All parts    v":grooveUI::text(forms[partFilter])+"    v",36,540,226,white);
   button(g,"Favourites",36,593,145,gold,onlyStars);
   button(g,"Reset",187,593,75,white);
   rect(g,36,646,226,2,ink);
@@ -132,7 +132,7 @@
    rect(g,308,y+1,764,40,active?mint:Colour(j%2?0xff222c34:0xff27323b),6);
    g.setColour(active?ink:mint);g.fillPath(triangle(325,y+15));
    text(g,m.name,362,y,205,42,fg,16,true,Justification::centredLeft);
-   text(g,m.form,574,y,98,42,small,15,false,Justification::centredLeft);
+   text(g,grooveUI::part(m.form),574,y,98,42,small,15,false,Justification::centredLeft);
    text(g,String(m.tempo),674,y,54,42,fg,15,true,Justification::centredLeft);
    text(g,feels[m.feel],734,y,91,42,small,14,true,Justification::centredLeft);
    BaseBeat beat;beat.select(i);
@@ -174,8 +174,8 @@
   if(y>=214&&y<246&&x>=204){genre=family=-1;}
   else if(y>=254&&y<286){toggle(genre,(x-36)/77);family=-1;}
   else if((y>=325&&y<357)||(y>=540&&y<572)){
-   bool isPart=y>=540;PopupMenu menu;menu.addItem(1,isPart?(liveOnly?"All players":"All parts"):"All styles");
-   if(isPart){for(int i=0;i<10;i++)menu.addItem(i+2,liveOnly?"Player "+String(i+1):String(forms[i]),true,partFilter==i);}
+   bool isPart=y>=540;PopupMenu menu;menu.addItem(1,grooveUI::text(isPart?(liveOnly?"All players":"All parts"):"All styles"));
+   if(isPart){for(int i=0;i<10;i++)menu.addItem(i+2,liveOnly?grooveUI::text("Player ")+String(i+1):grooveUI::text(forms[i]),true,partFilter==i);}
    else if(liveOnly){for(int i=0;i<playedStyles.size();i++)menu.addItem(i+2,playedStyles[i],true,family==i);}
    else for(int i=0;i<36;i++)if(genre<0||genre==i/12){
     auto& p=library[originals+i*100];

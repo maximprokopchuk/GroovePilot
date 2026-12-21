@@ -23,8 +23,8 @@
   }
   rect(g,16,205,1088,248,bg,12);
   title(g,"Performance",36,217,155);
-  text(g,"BAR   "+String(index+1)+" / "+String(a.bars()),195,218,122,28,mint,15,true);
-  left(g,String(plan.size)+" hits     /     "+String(soft)+" added ghosts     /     "+String(alt)+" alternate hits",351,220,485);
+  text(g,grooveUI::text("BAR   ")+String(index+1)+" / "+String(a.bars()),195,218,122,28,mint,15,true);
+  left(g,String(plan.size)+grooveUI::text(" hits     /     ")+String(soft)+grooveUI::text(" added ghosts     /     ")+String(alt)+grooveUI::text(" alternate hits"),351,220,485);
   if(a.id>=composed)button(g,a.capture.natural?"As played":"On grid",907,214,172,mint,a.capture.natural);
   else text(g,"Height = velocity",875,218,203,26,faint,15,false,Justification::centredRight);
   for(int r=0;r<8;r++){
@@ -63,7 +63,7 @@
    if(pos!=zero)rect(g,std::min(pos,zero),y-2,std::abs(pos-zero),5,color,2);
    if(low<0){g.setColour(faint);g.drawVerticalLine(zero,float(y-6),float(y+7));}
    g.setColour(white);g.fillEllipse(float(pos-6),float(y-6),12,12);
-   String value=j==7?String(n*.01,2)+" s":String(n)+(j<3?" ms":"%");
+   String value=j==7?String(n*.01,2)+grooveUI::text(" s"):String(n)+grooveUI::text(j<3?" ms":"%");
    if(j<2&&n>0)value="+"+value;
    text(g,value,x+w+8,y-15,82,30,color,16,true);
   }

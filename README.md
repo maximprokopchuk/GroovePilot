@@ -1,13 +1,15 @@
 # Groove Pilot · Drums and MIDI grooves
 
-**Download 6.0.1**<br>
-**[macOS PKG](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/GroovePilot-6.0.1-universal.pkg)** · **[Windows EXE](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/GroovePilot-6.0.1-win64.exe)** · **[Linux DEB](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/groove-pilot_6.0.1_amd64.deb)** · [SHA-256](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/SHA256SUMS.txt)
+**Download 6.0.2**<br>
+**[macOS PKG](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/GroovePilot-6.0.2-universal.pkg)** · **[Windows EXE](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/GroovePilot-6.0.2-win64.exe)** · **[Linux DEB](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/groove-pilot_6.0.2_amd64.deb)** · [SHA-256](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/SHA256SUMS.txt)
 
-**English** · [Русский](README.ru.md) · [Quick start](#start) · [Installation](#installation) · [Help](#help) · [All files](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.1)
+**English** · [Русский](README.ru.md) · [Quick start](#start) · [Installation](#installation) · [Help](#help) · [All files](https://github.com/maximprokopchuk/GroovePilot/releases/tag/v6.0.2)
 
 Start with a drummer’s performance or a programmed beat. Shape the feel, fit the kick to your riff and drag the MIDI into your session. **12 kits and 3,979 grooves** are included in the standalone app, AU and VST3 instrument.
 
-![Live MIDI performances in the Library with drummer and style filters](Played.png)
+English is the default. Click **РУС** next to the logo for Russian or **EN** to switch back. Your choice is saved on this computer.
+
+![Live MIDI performances in the Library with drummer and style filters](docs/en/Played.png)
 
 <a id="start"></a>
 
@@ -21,7 +23,7 @@ Start with a drummer’s performance or a programmed beat. Shape the feel, fit t
 
 | Feel and dynamics | Arrangement |
 |---|---|
-| ![Drummer timing and accent controls](Drummer.png) | ![Song editor with section lengths and fills](Song.png) |
+| ![Drummer timing and accent controls](docs/en/Drummer.png) | ![Song editor with section lengths and fills](docs/en/Song.png) |
 
 - **Play to a riff** — Set tempo and pulse. In **Studio → Load WAV**, load up to four bars of guitar or bass starting on beat one. Use Audio Follow to build a rhythm around the attacks.
 - **Arrange** — Use up to 16 sections of 1–32 bars in 4/4. Set the energy and ending for each. **Generate song** creates a 56-bar starting point.
@@ -31,7 +33,7 @@ Start with a drummer’s performance or a programmed beat. Shape the feel, fit t
 
 ## Mix the kit
 
-![Microphone channels, continuous hi-hat pedal and separate outputs](Mics.png)
+![Microphone channels, continuous hi-hat pedal and separate outputs](docs/en/Mics.png)
 
 Use **Mixer** for individual drums and **Mics** for bleed, snare wires and pedal opening. In a compatible host, route eight direct channels and five microphone or ambience channels to **13 stereo sends** alongside the main mix. Use **Stems only** when summing those sends in your DAW.
 
@@ -41,9 +43,9 @@ The compact kits are ready to play. For more recorded hits, extract [DRSKit 2.1 
 
 | Download | Contents |
 |---|---|
-| [MP3](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/GroovePilot-6.0.1-AB.mp3) · [FLAC](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/GroovePilot-6.0.1-AB.flac) | Compact and Deep recordings of the same rock, metal and blues parts |
-| [All MIDI](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/GroovePilot-6.0.1-MIDI.zip) · [Live MIDI](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/GroovePilot-6.0.1-Live-MIDI.zip) | 343 performances by 10 drummers, 3,600 programmed beats and 36 originals in the full library |
-| [Examples](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.1/GroovePilot-6.0.1-examples.zip) | Six comparison projects, MIDI and a riff for Audio Follow |
+| [MP3](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/GroovePilot-6.0.2-AB.mp3) · [FLAC](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/GroovePilot-6.0.2-AB.flac) | Compact and Deep recordings of the same rock, metal and blues parts |
+| [All MIDI](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/GroovePilot-6.0.2-MIDI.zip) · [Live MIDI](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/GroovePilot-6.0.2-Live-MIDI.zip) | 343 performances by 10 drummers, 3,600 programmed beats and 36 originals in the full library |
+| [Examples](https://github.com/maximprokopchuk/GroovePilot/releases/download/v6.0.2/GroovePilot-6.0.2-examples.zip) | Six comparison projects, MIDI and a riff for Audio Follow |
 
 <a id="installation"></a>
 
@@ -57,7 +59,7 @@ Save your project and quit Groove Pilot and your DAW. Run one installer, then re
 | Windows 10/11 · x64 | EXE | App in Start · VST3 |
 | Ubuntu 24.04 · Debian 13 · x86_64 | DEB | Desktop app · VST3 |
 
-The installer includes the sound banks. On Linux, run `sudo apt install ./groove-pilot_6.0.1_amd64.deb` in the download folder.
+The installer includes the sound banks. On Linux, run `sudo apt install ./groove-pilot_6.0.2_amd64.deb` in the download folder.
 
 > The Mac package has no Developer ID signature or Apple notarization. The Windows installer is unsigned. Verify the source and checksum before opening the file.
 
@@ -68,9 +70,9 @@ Download the SHA-256 list above. Run the command in your download folder and com
 
 | System | Command |
 |---|---|
-| macOS | `shasum -a 256 GroovePilot-6.0.1-universal.pkg` |
-| Windows PowerShell | `Get-FileHash .\GroovePilot-6.0.1-win64.exe -Algorithm SHA256` |
-| Linux | `sha256sum groove-pilot_6.0.1_amd64.deb` |
+| macOS | `shasum -a 256 GroovePilot-6.0.2-universal.pkg` |
+| Windows PowerShell | `Get-FileHash .\GroovePilot-6.0.2-win64.exe -Algorithm SHA256` |
+| Linux | `sha256sum groove-pilot_6.0.2_amd64.deb` |
 
 </details>
 

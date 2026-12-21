@@ -1,4 +1,15 @@
+#include "Language.h"
 class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContainer {
+ TextButton language;
+ bool displayedRussian=grooveUI::russian();
+ void showLanguage(){
+  displayedRussian=grooveUI::russian();
+  language.setButtonText(displayedRussian?"EN":String::fromUTF8("РУС"));
+  const auto label=String::fromUTF8(displayedRussian?"Switch to English":"Переключить на русский");
+  language.setTitle(label);language.setTooltip(label);
+  query.setTextToShowWhenEmpty(grooveUI::text("Search grooves or parts"),faint);
+  repaint();
+ }
  Pilot& proc;Pattern a;int bar=0,top=0,slider=-1,filter=0;bool follow=true,dragged=false;
  std::vector<int> list;UserKit user;std::vector<Snapshot> history;
  std::unique_ptr<FileChooser> chooser;
@@ -10,6 +21,7 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
   top=0;quickFraction=0;
  }
  void timerCallback()override{
+  if(displayedRussian!=grooveUI::russian())showLanguage();
   auto snap=proc.snapshot();auto& b=snap.beat;if(memcmp(&a,&b,sizeof a)||user!=snap.user){a=b;user=snap.user;page=a.song?2:0;velRow=-1;syncFields();selected=0;filter=0;refresh();top=std::min(a.id,total-6);}
   if(follow&&proc.step>=0)bar=jlimit(0,3,proc.step.load()/a.n());
   repaint();
@@ -17,7 +29,7 @@ class Panel:public AudioProcessorEditor,private Timer,public DragAndDropContaine
  void commit(){syncFields();proc.restore({a,user});repaint();}
  void remember(){if(history.size()>50)history.erase(history.begin());history.push_back({a,user});}
  void text(Graphics& g,String s,int x,int y,int w,int h,Colour c,float sz=14,bool bold=false,int align=Justification::centred){
-  g.setColour(c);g.setFont(Font(FontOptions(sz,bold?Font::bold:Font::plain)));g.drawText(s,x,y,w,h,align);
+  g.setColour(c);g.setFont(Font(FontOptions(sz,bold?Font::bold:Font::plain)));g.drawFittedText(grooveUI::translated(s),x,y,w,h,align,1,0.78f);
  }
  void rect(Graphics& g,int x,int y,int w,int h,Colour c,float rad=6){
   g.setColour(c);g.fillRoundedRectangle(float(x),float(y),float(w),float(h),rad);
@@ -51,14 +63,18 @@ public:
  Panel(Pilot& p):AudioProcessorEditor(p),proc(p),a(p.read()),user(p.snapshot().user){
   for(int j=composed;j<total;j++)playedStyles.addIfNotAlreadyThere(library[j].style);
   for(const auto& g:library)genres.addIfNotAlreadyThere(g.style);refresh();top=std::min(a.id,total-6);
-  page=a.song?2:0;initFields();syncFields();setSize(1120,808);setResizable(true,true);setResizeLimits(784,566,1792,1293);
+  addAndMakeVisible(language);language.setComponentID("interfaceLanguage");
+  language.setColour(TextButton::buttonColourId,Colour(0xff29343d));
+  language.setColour(TextButton::textColourOffId,mint);
+  language.onClick=[this]{grooveUI::setRussian(!grooveUI::russian());showLanguage();};
+  page=a.song?2:0;initFields();showLanguage();syncFields();setSize(1120,808);setResizable(true,true);setResizeLimits(784,566,1792,1293);
   if(auto* c=getConstrainer())c->setFixedAspectRatio(1120./808);
   startTimerHz(20);
  }
  void paint(Graphics& g)override{
   g.fillAll(ink);g.addTransform(AffineTransform::scale(getWidth()/1120.f,getHeight()/808.f));
   text(g,"GROOVE",14,12,116,40,white,27,true);text(g,"PILOT",129,12,81,40,mint,27,true);
-  text(g,"KIT",235,16,40,32,faint,13,true);button(g,String(kits[a.kit])+"   v",280,16,169,white);
+  button(g,String(kits[a.kit])+"   v",280,16,169,white);
   button(g,a.muted?"MIDI only":"Audio + MIDI",460,16,114,mint);
   button(g,"-",607,16,32,white);text(g,String(proc.host?proc.tempo.load():a.bpm)+" BPM",640,16,85,32,white,16,true);button(g,"+",726,16,32,white);
   button(g,a.autoSync?"Sync":"Free",764,16,60,mint,a.autoSync);button(g,"Undo",832,16,78,history.empty()?faint:white);
@@ -74,7 +90,7 @@ public:
   if(page==2){songView(g);return;}
   g.addTransform(AffineTransform::translation(0,48));
   rect(g,16,64,419,284,bg,12);rect(g,445,64,345,284,bg,12);rect(g,800,64,304,284,bg,12);
-  text(g,"GROOVES",30,74,95,32,white,18,true);button(g,genres[filter]+"  v",139,74,134,mint);
+  text(g,"GROOVES",30,74,95,32,white,18,true);button(g,grooveUI::translated(genres[filter])+"  v",139,74,134,mint);
   button(g,"<",348,74,32,white);button(g,">",387,74,32,white);
   text(g,String(list.size()),282,74,57,32,faint);
   drawScroll(g,false);
@@ -177,9 +193,9 @@ public:
  void mouseUp(const MouseEvent&)override{
   scrollGrab=false;playerKnob=-1;micKnob=-1;releaseNote();mixIndex=-1;adjust=-1;slider=-1;if(!dragged)return;dragged=false;
   auto b=a;if(proc.host)b.bpm=proc.tempo;
-  chooser=std::make_unique<FileChooser>("Save MIDI",File::getSpecialLocation(File::userDocumentsDirectory).getChildFile(midiName()+".mid"),"*.mid");
+  chooser=std::make_unique<FileChooser>(grooveUI::text("Save MIDI"),File::getSpecialLocation(File::userDocumentsDirectory).getChildFile(midiName()+".mid"),"*.mid");
   chooser->launchAsync(FileBrowserComponent::saveMode|FileBrowserComponent::canSelectFiles|FileBrowserComponent::warnAboutOverwriting,[b,range=dragBar](const FileChooser& fc){
-   auto f=fc.getResult();if(f!=File()&&!exportMidi(b,f.withFileExtension("mid"),range))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"MIDI","Cannot write file");
+   auto f=fc.getResult();if(f!=File()&&!exportMidi(b,f.withFileExtension("mid"),range))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,grooveUI::text("MIDI"),grooveUI::text("Cannot write file"));
   });
  }
  void mouseDown(const MouseEvent& e)override{
@@ -203,7 +219,7 @@ public:
    else if(x>=280&&x<449){
     PopupMenu menu;
     for(int k:{6,7,8,9,10,11,3,4,5,0,1,2}){
-     if(k==6||k==3||k==0)menu.addSectionHeader(k==6?"Sessions":k==3?"Studio":"Classic");
+     if(k==6||k==3||k==0)menu.addSectionHeader(grooveUI::text(k==6?"Sessions":k==3?"Studio":"Classic"));
      menu.addItem(k+1,kits[k],proc.bank->has(k),k==a.kit);
     }
     menu.showMenuAsync(PopupMenu::Options().withTargetScreenArea({e.getScreenX(),e.getScreenY(),1,1}),[self=Component::SafePointer<Panel>(this)](int id){
@@ -218,7 +234,7 @@ public:
    if(x<435){
     if(y<112){
      if(x>=139&&x<274){
-      PopupMenu menu;for(int j=0;j<genres.size();j++)menu.addItem(j+1,genres[j],true,j==filter);
+      PopupMenu menu;for(int j=0;j<genres.size();j++)menu.addItem(j+1,grooveUI::translated(genres[j]),true,j==filter);
       menu.showMenuAsync(PopupMenu::Options().withTargetScreenArea({e.getScreenX(),e.getScreenY(),1,1}),[self=Component::SafePointer<Panel>(this)](int id){if(id&&self){self->filter=id-1;self->refresh();self->repaint();}});
      }else if(x>=348)scroll(x<387?-6:6);
     }else if(y>=115&&y<343){
