@@ -1,0 +1,42 @@
+name: Linux installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxrender-dev libxcomposite-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev
+      - run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+      - name: Package the app, instrument, shared banks and credits
+        run: |
+          out=build/GroovePilot_artefacts/Release
+          mkdir Linux
+          cp "$out/Standalone/Groove Pilot" Linux/
+          cp -R "$out/VST3/Groove Pilot.vst3" Linux/
+          cp bank.bin sound/{Live.gpb,Sessions.gpb,Tama.gpb,NOTICE.txt} README.txt AGPL-3.0 GPL-3 JUCE-LICENSE.md SDK-LICENSE.txt samples/{CREDITS,Colombo.txt,GPL-2} packaging/{icon.png,icon.svg} Linux/
+          cd packaging
+          bash linux.sh
+          dpkg-deb -I *.deb
+          dpkg-deb -x *.deb "$RUNNER_TEMP/package"
+          cd "$RUNNER_TEMP/package/usr"
+          for file in bin/groove-pilot 'lib/vst3/Groove Pilot.vst3/Contents/x86_64-linux/Groove Pilot.so'; do
+            test -x "$file"
+            ldd "$file" > "$RUNNER_TEMP/deps"
+            if grep 'not found' "$RUNNER_TEMP/deps"; then exit 1; fi
+          done
+          for bank in Live.gpb Sessions.gpb Tama.gpb bank.bin; do test -s "share/groove-pilot/$bank"; done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: GroovePilot-Linux
+          path: packaging/*.deb
+          if-no-files-found: error

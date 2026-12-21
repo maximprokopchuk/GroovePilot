@@ -3,26 +3,33 @@ Unicode true
 !define MUI_UNICON "..\packaging\icon.ico"
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Groove Pilot 6.0.0"
-OutFile "GroovePilot-6.0.0-win64.exe"
+Name "Groove Pilot 6.0.1"
+OutFile "GroovePilot-6.0.1-win64.exe"
 InstallDir "$PROGRAMFILES64\Groove Pilot"
 RequestExecutionLevel admin
 SetCompressor /SOLID zlib
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\GroovePilot"
 !define VST "$COMMONFILES64\VST3\Groove Pilot.vst3"
+!define MUI_WELCOMEPAGE_TITLE "$(StartTitle)"
+!define MUI_WELCOMEPAGE_TEXT "$(StartText)"
+!insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "$(DoneTitle)"
+!define MUI_FINISHPAGE_TEXT "$(DoneText)"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Russian"
+!include "..\packaging\SetupText.nsh"
 Function .onInit
   ${IfNot} ${RunningX64}
-    MessageBox MB_OK "Требуется Windows x64"
+    MessageBox MB_OK "$(Need64)"
     Abort
   ${EndIf}
 FunctionEnd
-Section "Groove Pilot — банки и документация" Core
+Section "$(CoreTitle)" Core
   SectionIn RO
   SetShellVarContext all
   SetRegView 64
@@ -35,7 +42,7 @@ Section "Groove Pilot — банки и документация" Core
   File "..\Windows\*GPL-*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "${KEY}" "DisplayName" "Groove Pilot"
-  WriteRegStr HKLM "${KEY}" "DisplayVersion" "6.0.0"
+  WriteRegStr HKLM "${KEY}" "DisplayVersion" "6.0.1"
   WriteRegStr HKLM "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   CreateDirectory "$SMPROGRAMS\Groove Pilot"
   CreateShortcut "$SMPROGRAMS\Groove Pilot\Readme.lnk" "$INSTDIR\README.txt"
@@ -45,7 +52,7 @@ Section "VST3 x64"
   File "..\Windows\Groove Pilot.vst3\Contents\x86_64-win\Groove Pilot.vst3"
   WriteRegDWORD HKLM "${KEY}" "VstInstalled" 1
 SectionEnd
-Section "Отдельное приложение"
+Section "$(AppTitle)"
   SetShellVarContext all
   SetOutPath "$INSTDIR"
   File "..\Windows\Groove Pilot.exe"

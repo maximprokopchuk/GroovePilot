@@ -21,9 +21,17 @@ stage AU component Library/Audio/Plug-Ins/Components
 docs="$root/Library/Application Support/Groove Pilot"
 mkdir -p "$docs"
 cp sound/{Live.gpb,Tama.gpb,Sessions.gpb,NOTICE.txt} bank.bin AGPL-3.0 GPL-3 JUCE-LICENSE.md SDK-LICENSE.txt README.txt samples/{CREDITS,Colombo.txt,GPL-2} "$docs/"
-pkg=GroovePilot-6.0.0-universal.pkg
-pkgbuild --root "$root" --identifier music.groovepilot.installer --version 6.0.0 --install-location / --ownership recommended "$pkg"
-pkgutil --payload-files "$pkg" | tee "$build/manifest.txt"
+pkg=GroovePilot-6.0.1-universal.pkg
+pkgbuild --root "$root" --identifier music.groovepilot.installer --version 6.0.1 --install-location / --ownership recommended "$build/GroovePilot-component.pkg"
+productbuild --distribution packaging/Distribution.xml --resources packaging/installer-resources \
+  --package-path "$build" "$pkg"
+xar -tf "$pkg" > "$build/package-files"
+for lang in en ru; do
+  for page in Welcome Conclusion; do
+    grep -F "Resources/$lang.lproj/$page.html" "$build/package-files"
+  done
+done
+pkgutil --payload-files "$build/GroovePilot-component.pkg" | tee "$build/manifest.txt"
 for ext in app component vst3; do
   grep -F "Groove Pilot.$ext/Contents/MacOS/Groove Pilot" "$build/manifest.txt"
 done
