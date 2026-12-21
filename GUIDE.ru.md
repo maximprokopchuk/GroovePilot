@@ -124,7 +124,7 @@
 **Linux.** Из каталога загрузок выполни
 
 ```bash
-sudo apt install ./groove-pilot_6.0.1_amd64.deb
+sudo apt install ./groove-pilot_6.0.2_amd64.deb
 groove-pilot
 ```
 

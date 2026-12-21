@@ -1,6 +1,7 @@
 // Included in Panel so that the views share editing and undo state.
  int page=0,selected=0,adjust=-1;
  String status;
+ bool statusFromAudio=false;
  void nav(Graphics& g){
   const char* tabs[]={"Groove","Studio","Song","Mixer","Library"};
   for(int j=0;j<5;j++)button(g,tabs[j],16+j*99,65,94,j==4?gold:mint,page==j);
@@ -8,7 +9,7 @@
   button(g,"Open",579,65,63,white);button(g,"Save",648,65,60,white);
   button(g,"Drummer",714,65,95,lilac,page==5);
   if(a.song)dragButton(g,"Drag MIDI song",820,282);
-  else {dragButton(g,"Drag MIDI  Bar "+String(bar+1),820,134);dragButton(g,"Drag MIDI  4 bars",960,142);}
+  else {dragButton(g,grooveUI::text("Drag MIDI  Bar ")+String(bar+1),820,134);dragButton(g,"Drag MIDI  4 bars",960,142);}
   if(!proc.bank->has(a.kit))text(g,"Bank missing",235,46,206,18,gold,12,true);
  }
  void meter(Graphics& g,int x,int y,int width,int v,int max){
@@ -34,7 +35,7 @@
   button(g,"Import drums",827,165,136,white);
   button(g,"Clear riff",969,165,115,white);
   meter(g,592,227,410,a.followAmount,100);
-  left(g,a.sourceBars?String(a.sourceBars)+" bar riff   /   100% replaces the kick rhythm":"Match BPM first. Load a guitar or bass WAV from beat one.",588,266,500);
+  left(g,a.sourceBars?String(a.sourceBars)+grooveUI::text(" bar riff   /   100% replaces the kick rhythm"):"Match BPM first. Load a guitar or bass WAV from beat one.",588,266,500);
   rect(g,16,326,1088,417,bg,12);
   title(g,"Rhythm & MIDI map",34,338,320);
   left(g,"Cycle repeats the first N steps. Pulses divide one bar evenly.",385,341,680);
@@ -54,13 +55,13 @@
    for(int k=0;k<plan.size;k++)if(plan.hits[k].row==r)
     rect(g,752+plan.hits[k].tick*320/1920,y+9,6,14,accent(r),2);
   }
-  left(g,status.isEmpty()?"Drummer has limb limits. Shift-click +/- for steps of four.":status,34,707,800);
+  left(g,status.isEmpty()?"Drummer has limb limits. Shift-click +/- for steps of four.":grooveUI::text(statusFromAudio?"Audio Follow   /   ":"Loaded   /   ")+status,34,707,800);
   button(g,"Reset GM",930,704,147,white);
  }
  void songView(Graphics& g){
   rect(g,16,115,1088,122,bg,12);
   title(g,"Arrangement",34,125,240);
-  left(g,a.song?"Bar "+String(proc.currentBar.load()+1)+" / "+String(a.bars()):"Add your first section or generate a song.",247,127,470);
+  left(g,a.song?grooveUI::text("Bar ")+String(proc.currentBar.load()+1)+" / "+String(a.bars()):"Add your first section or generate a song.",247,127,470);
   button(g,"Generate song",744,123,167,gold,true);button(g,"+ Add groove",923,123,161,mint,true);
   int pos=0;
   for(int i=0;i<a.count;i++){
@@ -88,19 +89,19 @@
    text(g,String(i+1),32,y,43,45,c,14,true);
    text(g,labels[p.label],84,y,109,45,c,16,true,Justification::centredLeft);
    text(g,library[p.clip.id].name,202,y,201,45,c,15,false,Justification::centredLeft);
-   text(g,String(p.bars)+(p.bars==1?" bar":" bars"),404,y,85,45,c);
+   text(g,grooveUI::bars(p.bars),404,y,85,45,c);
    text(g,String(p.level)+"%",493,y,85,45,c,15,true);
   }
   auto& s=a.parts[selected];
-  title(g,"Section "+String(selected+1),642,267,236);
+  title(g,grooveUI::text("Section ")+String(selected+1),642,267,236);
   button(g,labels[s.label],842,265,238,lilac);
   left(g,"Length",642,329,139);button(g,"-",842,325,54,white);button(g,"+",1026,325,54,white);
-  text(g,String(s.bars)+(s.bars==1?" bar":" bars"),899,325,126,32,white,16,true);
+  text(g,grooveUI::bars(s.bars),899,325,126,32,white,16,true);
   left(g,"Energy",642,381,138);meter(g,774,390,230,s.level,150);
   left(g,"Last beat",642,435,150);button(g,s.fill?"Tom fill":"As played",842,431,238,gold,s.fill);
   button(g,"Move up",642,490,138,white);button(g,"Move down",791,490,138,white);button(g,"Duplicate",940,490,140,white);
   button(g,"Edit in Groove",642,547,207,mint);button(g,"Replace with draft",864,547,216,gold);
-  left(g,"Draft   /   "+String(library[a.id].name),642,593,430);
+  left(g,grooveUI::text("Draft   /   ")+String(library[a.id].name),642,593,430);
   left(g,"Edit a copy, then replace the selected part.",642,623,435);
   button(g,"Remove section",642,684,203,Colour(0xffff9393));
   left(g,"Undo restores the last edit.",858,689,229);
@@ -119,21 +120,21 @@
  }
  void chooseFile(int mode){
   bool save=mode==3;
-  chooser=std::make_unique<FileChooser>(save?"Save project":mode==2?"Open project":"Choose MIDI",File::getSpecialLocation(File::userDocumentsDirectory),mode<2?"*.mid;*.midi":"*.gpilot");
+  chooser=std::make_unique<FileChooser>(grooveUI::text(save?"Save project":mode==2?"Open project":"Choose MIDI"),File::getSpecialLocation(File::userDocumentsDirectory),mode<2?"*.mid;*.midi":"*.gpilot");
   chooser->launchAsync((save?FileBrowserComponent::saveMode|FileBrowserComponent::warnAboutOverwriting:FileBrowserComponent::openMode)|FileBrowserComponent::canSelectFiles,
    [self=Component::SafePointer<Panel>(this),mode](const FileChooser& fc){
     if(!self)return;
     auto f=fc.getResult();if(f==File())return;
     if(mode==3){
      MemoryBlock data;encodeProject({self->a,self->user},data);
-     if(!f.withFileExtension("gpilot").replaceWithData(data.getData(),data.getSize()))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Groove Pilot","Could not save project");
+     if(!f.withFileExtension("gpilot").replaceWithData(data.getData(),data.getSize()))AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,grooveUI::text("Groove Pilot"),grooveUI::text("Could not save project"));
      return;
     }
     Snapshot snapshot{self->a,self->user};auto& b=snapshot.beat;MemoryBlock mem;
     bool ok=mode==2?(f.getSize()<=maxProject&&f.loadFileAsData(mem)&&decodeProject(snapshot,mem.getData(),int(mem.getSize()))):loadMidi(b,f,mode==1);
-    if(!ok){AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Groove Pilot",mode==2?"Invalid project":"Use a PPQ MIDI file with notes in the first four bars.");return;}
+    if(!ok){AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,grooveUI::text("Groove Pilot"),grooveUI::text(mode==2?"Invalid project":"Use a PPQ MIDI file with notes in the first four bars."));return;}
     self->remember();self->a=b;self->user=snapshot.user;self->selected=0;self->filter=0;self->refresh();self->top=std::min(b.id,total-6);
-    self->status="Loaded   /   "+f.getFileName();self->setPage(mode==2?(b.song?2:0):mode==1?0:1);
+    self->statusFromAudio=false;self->status=f.getFileName();self->setPage(mode==2?(b.song?2:0):mode==1?0:1);
    });
  }
  void navClick(int x){
@@ -149,14 +150,14 @@
    if(x>=254&&x<530){
     PopupMenu menu;PopupMenu classic;
     for(int j=0;j<originals;j++)classic.addItem(j+1,String(library[j].style)+" / "+library[j].name,true,j==a.target);
-    menu.addSubMenu("Originals",classic);
+    menu.addSubMenu(grooveUI::text("Originals"),classic);
     for(int k=originals;k<composed;k+=1200){
      PopupMenu genre;
      for(int f=k;f<k+1200;f+=100){
       PopupMenu family;
       for(int group=f;group<f+100;group+=10){
        PopupMenu sub;
-       for(int j=group;j<group+10;j++)sub.addItem(j+1,String(library[j].name)+" / "+library[j].form,true,j==a.target);
+       for(int j=group;j<group+10;j++)sub.addItem(j+1,String(library[j].name)+" / "+grooveUI::part(library[j].form),true,j==a.target);
        family.addSubMenu(String(group-f+1)+" - "+String(group-f+10),sub);
       }
       genre.addSubMenu(library[f].family,family);
@@ -222,7 +223,7 @@
   PopupMenu menu;
   const char* group[]={"Sparse","Drive","Ride","Toms"};
   const char* time[]={"Original feel","Half","Double","Shuffle"};
-  for(int j=0;j<16;j++)menu.addItem(j+1,String(group[j/4])+"   /   "+time[j%4]);
+  for(int j=0;j<16;j++)menu.addItem(j+1,grooveUI::text(group[j/4])+"   /   "+grooveUI::text(time[j%4]));
   menu.showMenuAsync(PopupMenu::Options(),[self=Component::SafePointer<Panel>(this)](int id){
    if(!self||!id)return;
    self->remember();self->a.preset(id-1);self->commit();

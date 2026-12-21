@@ -21,8 +21,8 @@ stage AU component Library/Audio/Plug-Ins/Components
 docs="$root/Library/Application Support/Groove Pilot"
 mkdir -p "$docs"
 cp sound/{Live.gpb,Tama.gpb,Sessions.gpb,NOTICE.txt} bank.bin AGPL-3.0 GPL-3 JUCE-LICENSE.md SDK-LICENSE.txt README.txt samples/{CREDITS,Colombo.txt,GPL-2} "$docs/"
-pkg=GroovePilot-6.0.1-universal.pkg
-pkgbuild --root "$root" --identifier music.groovepilot.installer --version 6.0.1 --install-location / --ownership recommended "$build/GroovePilot-component.pkg"
+pkg=GroovePilot-6.0.2-universal.pkg
+pkgbuild --root "$root" --identifier music.groovepilot.installer --version 6.0.2 --install-location / --ownership recommended "$build/GroovePilot-component.pkg"
 productbuild --distribution packaging/Distribution.xml --resources packaging/installer-resources \
   --package-path "$build" "$pkg"
 xar -tf "$pkg" > "$build/package-files"

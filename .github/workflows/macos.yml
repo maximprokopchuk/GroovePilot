@@ -2,7 +2,7 @@ name: macOS universal installer
 on:
   workflow_dispatch:
   push:
-    branches: [build/v6.0.1]
+    branches: [build/v6.0.2]
     paths-ignore: [".github/workflows/windows.yml", "packaging/windows.nsi"]
 permissions:
   contents: read

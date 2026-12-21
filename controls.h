@@ -49,7 +49,6 @@
    }
    syncFields();
   };
-  query.setTextToShowWhenEmpty("Search grooves or parts",faint);
   query.onTextChange=[this]{filterLibrary();repaint();};
   query.onReturnKey=[this]{grabKeyboardFocus();if(!matches.empty())pickMatch(matches.front(),false);};
   initFavourites();
@@ -66,6 +65,7 @@
    field.setBounds(roundToInt(x*scale),roundToInt(y*scale),roundToInt(w*scale),roundToInt(h*scale));
    field.setFont(Font(FontOptions(15*scale,Font::bold)));
   };
+  language.setBounds(roundToInt(231*scale),roundToInt(16*scale),roundToInt(44*scale),roundToInt(32*scale));
   place(number,988,511,60,30);place(query,36,173,226,32);
  }
  void setVelocity(int val){
@@ -82,7 +82,7 @@
    return;
   }
   int v=a.v[velRow][velStep];
-  text(g,"Velocity   /   "+String(names[velRow]),580,510,173,32,white,15,true);
+  text(g,grooveUI::text("Velocity   /   ")+grooveUI::text(names[velRow]),580,510,173,32,white,15,true);
   rect(g,760,524,172,5,bg,2);rect(g,760,524,172*v/127,5,accent(velRow),2);
   g.setColour(white);g.fillEllipse(754.f+172.f*v/127,520.f,12.f,12.f);
   button(g,"-",945,510,36,white);button(g,"+",1055,510,36,white);

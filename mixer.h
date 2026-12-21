@@ -30,7 +30,11 @@
  int rowKit(int r)const{
   int src=a.mix.channel[r].source;return sourceKit(src,a.kit);
  }
- const char* artLabel(int k,int j){
+ String artLabel(int k,int j){
+  if(k!=11&&j==3&&grooveUI::russian())return grooveUI::text("Open stroke");
+  return grooveUI::text(artName(k,j));
+ }
+ const char* artName(int k,int j){
   static const char* busk[]={"Cajon","Slap L","Shaker","Tamb.","Bell","Cymbal","Conga","Conga","Snaps","Stomp","Tamb. hit","Cowbell","Claps","Conga R","Claves","Slap R"};
   if(k==11)return busk[j];
   if(j==14&&(k==7||k==8))return "Crash 3";
@@ -90,12 +94,12 @@
    if(x<177){proc.preview=r;return;}
    if(x>=999&&x<=1080){remember();if(x<1040)c.mute=!c.mute;else c.solo=!c.solo;commit();return;}
    if(x>=184&&x<325){
-    PopupMenu menu;menu.addItem(1,"Follow kit",true,!c.source);
+    PopupMenu menu;menu.addItem(1,grooveUI::text("Follow kit"),true,!c.source);
     for(int src:{8,9,10,11,12,13,1,2,3,4,5,6}){
      int k=sourceKit(src,0);menu.addItem(src+20,kits[k],proc.bank->has(k),c.source==src);
     }
-    menu.addSeparator();menu.addItem(8,"Import WAV...");
-    if(user[r])menu.addItem(9,"My WAV",true,c.source==7);
+    menu.addSeparator();menu.addItem(8,grooveUI::text("Import WAV..."));
+    if(user[r])menu.addItem(9,grooveUI::text("My WAV"),true,c.source==7);
     menu.showMenuAsync(PopupMenu::Options(),[self=Component::SafePointer<Panel>(this),r](int id){
      if(!id||!self)return;
      if(id==8){self->chooseWave(r);return;}
@@ -123,19 +127,19 @@
   }
  }
  void chooseWave(int r){
-  chooser=std::make_unique<FileChooser>(r<0?"Audio Follow":"Load one-shot",File::getSpecialLocation(File::userMusicDirectory),"*.wav");
+  chooser=std::make_unique<FileChooser>(grooveUI::text(r<0?"Audio Follow":"Load one-shot"),File::getSpecialLocation(File::userMusicDirectory),"*.wav");
   chooser->launchAsync(FileBrowserComponent::openMode|FileBrowserComponent::canSelectFiles,[self=Component::SafePointer<Panel>(this),r](const FileChooser& fc){
    if(!self||fc.getResult()==File())return;
    auto f=fc.getResult();
    if(r<0){
     auto b=self->a;
     if(followAudio(b,f,self->proc.host?self->proc.tempo.load():b.bpm)){
-     self->remember();self->a=b;self->status="Audio Follow   /   "+f.getFileName();self->commit();return;
+     self->remember();self->a=b;self->statusFromAudio=true;self->status=f.getFileName();self->commit();return;
     }
    }else if(auto t=importTake(f)){
     self->remember();self->user[r]=t;self->a.mix.channel[r].source=7;self->a.mix.channel[r].articulation=0;
     self->commit();self->proc.preview=r;return;
    }
-   AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,"Groove Pilot",r<0?"No attacks found. Use a mono or stereo WAV aligned to the project tempo.":"Use a mono or stereo WAV up to 576000 frames.");
+   AlertWindow::showMessageBoxAsync(MessageBoxIconType::WarningIcon,grooveUI::text("Groove Pilot"),grooveUI::text(r<0?"No attacks found. Use a mono or stereo WAV aligned to the project tempo.":"Use a mono or stereo WAV up to 576000 frames."));
   });
  }

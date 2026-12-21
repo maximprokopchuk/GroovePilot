@@ -3,8 +3,8 @@ Unicode true
 !define MUI_UNICON "..\packaging\icon.ico"
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Groove Pilot 6.0.1"
-OutFile "GroovePilot-6.0.1-win64.exe"
+Name "Groove Pilot 6.0.2"
+OutFile "GroovePilot-6.0.2-win64.exe"
 InstallDir "$PROGRAMFILES64\Groove Pilot"
 RequestExecutionLevel admin
 SetCompressor /SOLID zlib
@@ -42,7 +42,7 @@ Section "$(CoreTitle)" Core
   File "..\Windows\*GPL-*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "${KEY}" "DisplayName" "Groove Pilot"
-  WriteRegStr HKLM "${KEY}" "DisplayVersion" "6.0.1"
+  WriteRegStr HKLM "${KEY}" "DisplayVersion" "6.0.2"
   WriteRegStr HKLM "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   CreateDirectory "$SMPROGRAMS\Groove Pilot"
   CreateShortcut "$SMPROGRAMS\Groove Pilot\Readme.lnk" "$INSTDIR\README.txt"
